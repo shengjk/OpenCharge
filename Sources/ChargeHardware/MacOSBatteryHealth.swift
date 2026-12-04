@@ -14,6 +14,16 @@ public struct MacOSBatteryHealth: Codable, Equatable, Sendable {
     }
 }
 
+public extension BatteryReading {
+    func applyingMacOSHealth(_ health: MacOSBatteryHealth?) -> BatteryReading {
+        guard let health else { return self }
+        var result = self
+        result.macOSHealthPercent = health.maximumCapacityPercent
+        result.macOSHealthCondition = health.condition
+        return result
+    }
+}
+
 private extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
 }

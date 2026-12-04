@@ -65,7 +65,8 @@ import Foundation
   do { try await unsigned.register(); preconditionFailure("Unsigned fixture registered") } catch HelperServiceError.ineligible { }
   precondition(unsignedBackend.events.isEmpty)
   let backend = FakeRegistration()
-  let valid = HelperService(bundle:bundle,backend:backend,legacyCheck:{ false },signatureCheck:{ $0 == app })
+  let expectedBundleURL = app.resolvingSymlinksInPath()
+  let valid = HelperService(bundle:bundle,backend:backend,legacyCheck:{ false },signatureCheck:{ $0.resolvingSymlinksInPath() == expectedBundleURL })
   precondition(valid.registrationAllowed && valid.status == .notRegistered)
   try await valid.register(); precondition(backend.events == ["register"] && valid.status == .enabled)
   try await valid.register(); precondition(backend.events == ["register"],"Enabled registration was repeated")

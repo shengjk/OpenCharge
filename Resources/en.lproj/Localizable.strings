@@ -490,7 +490,8 @@
 "读取 OpenCharge 电池温度" = "Get OpenCharge Battery Temperature";
 "读取 OpenCharge 电量" = "Get OpenCharge Battery Level";
 "读取充电状态" = "Get Charging Status";
-"读取应用状态" = "Get App State";
+"读取充电上限" = "Get Charge Limit";
+"读取电池温度" = "Get Battery Temperature";
 "读取状态" = "Read Status";
 "读取电量" = "Get Battery Level";
 "读取运行中策略的当前状态；与电源流向不同，不执行控制操作。" = "Read the running policy's current state. This differs from power flow and performs no control actions.";

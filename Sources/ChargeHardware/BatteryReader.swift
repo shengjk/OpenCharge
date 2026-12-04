@@ -167,13 +167,6 @@ public extension BatteryReading {
   var result = self; result.hardwarePercent = value; result.hardwarePercentageSource = .smc
   return result
  }
- func applyingMacOSHealth(_ health: MacOSBatteryHealth?) -> BatteryReading {
-  guard let health else { return self }
-  var result = self
-  result.macOSHealthPercent = health.maximumCapacityPercent
-  result.macOSHealthCondition = health.condition
-  return result
- }
  func controlPercentage(useHardware: Bool) throws -> Double {
   if useHardware { guard let value = hardwarePercent, value.isFinite, (0...100).contains(value) else { throw HardwareError.unavailable("hardware battery percentage") }; return value }
   return percent
