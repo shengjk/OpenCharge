@@ -53,4 +53,24 @@ final class ScheduleClockTests: XCTestCase {
   XCTAssertEqual(task.date, date(2026,3,9)); XCTAssertFalse(calendar().isDateInWeekend(task.date))
  }
 
+ func testCurrentOccurrenceRunsWithCatchupDisabledAfterBacklog() {
+  for (rule, first, current, next) in [
+   (RepeatRule.daily, date(2026, 3, 4), date(2026, 3, 10), date(2026, 3, 11)),
+   (.weekdays, date(2026, 3, 5), date(2026, 3, 9), date(2026, 3, 10)),
+   (.weekly, date(2026, 3, 3), date(2026, 3, 10), date(2026, 3, 17)),
+   (.monthly, date(2026, 2, 10), date(2026, 3, 10), date(2026, 4, 10))
+  ] {
+   var task = ChargeSchedule()
+   task.date = first; task.repeatRule = rule; task.action = .limit; task.value = 73
+   var policy = ChargePolicy()
+   let now = current.addingTimeInterval(10)
+   var historyTask = task
+   XCTAssertEqual(historyTask.consumeOccurrence(now: now, calendar: calendar(), runMissedTasks: false), current)
+   XCTAssertTrue(task.consume(now: now, policy: &policy, calendar: calendar(), runMissedTasks: false))
+   XCTAssertEqual(policy.limit, 73)
+   XCTAssertEqual(task.date, next)
+   XCTAssertFalse(task.consume(now: now, policy: &policy, calendar: calendar(), runMissedTasks: false))
+  }
+ }
+
 }

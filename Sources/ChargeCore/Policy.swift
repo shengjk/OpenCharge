@@ -330,7 +330,10 @@ public struct ChargeSchedule: Codable, Identifiable {
   return due
  }
  public mutating func consume(now: Date, calendar: Calendar = .current, runMissedTasks: Bool = true) -> Bool {
-  guard enabled else { return false }
+  consumeOccurrence(now: now, calendar: calendar, runMissedTasks: runMissedTasks) != nil
+ }
+ public mutating func consumeOccurrence(now: Date, calendar: Calendar = .current, runMissedTasks: Bool = true) -> Date? {
+  guard enabled else { return nil }
   if anchorDay == nil || !(1...31).contains(anchorDay!) { anchorDay = calendar.component(.day, from: date) }
   if anchorMonth == nil || !(1...12).contains(anchorMonth!) { anchorMonth = calendar.component(.month, from: date) }
   if anchorHour == nil || !(0...23).contains(anchorHour!) { anchorHour = calendar.component(.hour, from: date) }
@@ -347,11 +350,11 @@ public struct ChargeSchedule: Codable, Identifiable {
    return clock(on: day)
   }
   if repeatRule == .weekdays {
-   while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return false }; date = next }
+   while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return nil }; date = next }
   }
-  guard date <= now else { return false }
-  let shouldExecute = runMissedTasks || now.timeIntervalSince(date) <= 15
-  if repeatRule == .once { enabled = false; return shouldExecute }
+  guard date <= now else { return nil }
+  var occurrence: Date? = runMissedTasks || now.timeIntervalSince(date) <= 15 ? date : nil
+  if repeatRule == .once { enabled = false; return occurrence }
   // Jump near now for long daily/weekly backlogs, retaining the original interval phase.
   // Execute at most once; the loop then resolves the current date and weekend boundary.
   let step: Int? = repeatRule == .daily || repeatRule == .weekdays ? 1 : repeatRule == .weekly ? 7 : repeatRule == .biweekly ? 14 : nil
@@ -359,10 +362,12 @@ public struct ChargeSchedule: Codable, Identifiable {
    if let jump = advancing((days / step) * step, from: date) { date = jump }
   }
   if repeatRule == .weekdays {
-   while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return shouldExecute }; date = next }
+   while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return occurrence }; date = next }
   }
   // Advance from calendar dates rather than elapsed seconds. Only one action on catch-up.
   while date <= now {
+   // An older missed occurrence does not make a fresh occurrence late.
+   if occurrence == nil, now.timeIntervalSince(date) <= 15 { occurrence = date }
    let next: Date?
    switch repeatRule { case .daily, .weekdays: next = advancing(1, from: date)
     case .weekly: next = advancing(7, from: date)
@@ -395,9 +400,9 @@ public struct ChargeSchedule: Codable, Identifiable {
      next = candidate
     case .once: next = nil }
    guard let n = next, n > date else { enabled = false; break }; date = n
-   if repeatRule == .weekdays { while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return shouldExecute }; date = next } }
+   if repeatRule == .weekdays { while calendar.isDateInWeekend(date) { guard let next = advancing(1, from: date) else { enabled = false; return occurrence }; date = next } }
   }
-  return shouldExecute
+  return occurrence
  }
 }
 public struct ScheduleExecution: Codable, Identifiable {

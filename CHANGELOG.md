@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.98
+
+- Run the current scheduled occurrence on time even when older occurrences were missed and catch-up is disabled. Record the correct scheduled time in history.
+
 ## 0.3.97
 
 - Explain the behavior of macOS's system-native Charge Limit in the read-only System Charging Status panel: on supported Apple-silicon Macs it can be set from 80% to 100%, and macOS can occasionally charge to 100% to keep its state-of-charge estimate accurate.

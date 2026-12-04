@@ -666,7 +666,7 @@ enum PopoverConsumer: Hashable { case preview, statusItem }
    let now = Date()
    for i in config.schedules.indices {
     let task = config.schedules[i]
-    if config.schedules[i].consume(now: now, runMissedTasks: config.runMissedTasks ?? true) {
+    if let occurrence = config.schedules[i].consumeOccurrence(now: now, runMissedTasks: config.runMissedTasks ?? true) {
      changed = true
      if needsScheduleProjection {
       scheduledPhase = nil
@@ -706,7 +706,7 @@ enum PopoverConsumer: Hashable { case preview, statusItem }
        catch { result = NSLocalizedString("执行失败：", comment: "") + error.localizedDescription; self.error = result }
       } else { result = NSLocalizedString("只读监测：未改变系统模式", comment: "") }
      }
-     runs.append(ScheduleExecution(scheduleID: task.id, action: task.action, scheduledAt: task.date, result: result, scheduleName:task.name))
+     runs.append(ScheduleExecution(scheduleID: task.id, action: task.action, scheduledAt: occurrence, result: result, scheduleName:task.name))
     }
     if config.schedules[i].date != task.date || config.schedules[i].enabled != task.enabled { changed = true }
    }
