@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.99
+
+- Localize the Battery Temperature and Charge Limit shortcut titles in English and Simplified Chinese.
+- Restore standalone test coverage for battery health, helper commands, and helper registration preflight.
+
 ## 0.3.98
 
 - Run the current scheduled occurrence on time even when older occurrences were missed and catch-up is disabled. Record the correct scheduled time in history.
