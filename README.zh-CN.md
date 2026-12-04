@@ -11,13 +11,13 @@
 - 区分空闲与系统睡眠，主动放电与校准时自动选择必要保护；提供恢复日志和可选合盖锁屏。
 - 重复任务、出行充电估算、预设、决策历史和 JSON 配置备份。
 - 仪表盘与弹窗组件独立配置，实测功率流和可选高耗能应用卡片。
-- 12 个原生 App Intents、5 个 App Shortcuts、CLI 和 URL 操作。
+- 16 个原生 App Intents、10 个 App Shortcuts、CLI 和 URL 操作。
 - 仅提供简体中文和英文界面，跟随 macOS 语言偏好。
 - 历史与诊断保存在本机，无账户、遥测或云服务。
 
 ## 从源码运行
 
-需要 macOS 13+、Swift 5.9+ 和 Apple 命令行开发工具。打包原生快捷指令还需要已安装的 App Intents 元数据处理器，通常由 Xcode 提供。
+当前预览包声明最低系统版本为 macOS 11，macOS 11 和 12 的实际运行仍待验证。原生快捷指令要求 macOS 13 或更新版本。从源码构建需要兼容的构建环境、Swift 5.9 或更新版本以及 Apple 命令行开发工具。打包原生快捷指令还需要 Apple 的 App Intents 元数据处理器，通常由 Xcode 提供。
 
 ```sh
 git clone https://github.com/shengjk/OpenCharge.git
@@ -31,7 +31,7 @@ open dist/OpenCharge.app
 
 ## 当前状态
 
-0.3.46 为开发版本。策略、隔离测试和只读能力已有验证；真实充放电、灯光效果、睡眠恢复和更多机型仍待实机验收。通用构建支持 arm64/x86_64，不代表所有机型固件均已验证。完整范围见[功能状态](docs/STATUS.md)。
+已在一台 Apple 芯片 Mac 上限时验证暂停和恢复充电，以及持续主动放电。达到指定电量后自动停止、完整校准循环、MagSafe 灯光效果和睡眠恢复仍待实机验证。兼容性取决于具体机型和固件。详见[功能状态](docs/STATUS.md)和[实机测试记录](docs/HARDWARE.md)。
 
 ```sh
 bash Scripts/check.sh
