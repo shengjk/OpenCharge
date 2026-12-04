@@ -37,17 +37,20 @@ with tempfile.TemporaryDirectory(prefix='native-url-run-',dir=app.parent) as tem
             ready=wait_event(log,'ready',1,child)
             assert ready['pid']==child.pid and ready['identity']==info['CFBundleIdentifier'] and not ready['hardware']
             assert ready['locked']==(scenario=='locked')
-            values=[20,100,75.5] if scenario=='normal' else [75]
+            values=[20,100,75.5,None] if scenario=='normal' else [75]
             previous=ready
             for number,value in enumerate(values,1):
-                url='opencharge://limit?value='+('75%2E5' if value==75.5 else str(value))
+                value_text='nan' if value is None else '75%2E5' if value==75.5 else str(value)
+                url='opencharge://limit?value='+value_text
                 # Full app path + explicit URL: never asks the default URL handler.
                 command=['/usr/bin/open','-g','-a',str(target),'--env','OPENCHARGE_DATA_DIR='+str(data),'--env','OPENCHARGE_URL_SCENARIO='+scenario,'--env','CFFIXED_USER_HOME='+str(home),'-u',url]
                 opened=subprocess.run(command,capture_output=True,text=True,timeout=8)
                 assert opened.returncode==0,(scenario,opened.stderr)
                 received=wait_event(log,'url',number,child)
                 assert received['pid']==child.pid and not received['hardware']
-                if scenario in ['normal','locked']:
+                if value is None:
+                    for key in ['limit','mode','checkpoint','changeID','hash','reads']:assert received[key]==previous[key],(scenario,key,previous,received)
+                elif scenario in ['normal','locked']:
                     assert received['limit']==value and received['hash']!=previous['hash']
                 else:
                     for key in ['limit','mode','checkpoint','changeID','hash','reads']:assert received[key]==ready[key],(scenario,key,ready,received)

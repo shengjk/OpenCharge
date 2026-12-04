@@ -37,7 +37,7 @@ import ChargeHardware
   if scenario == "interrupted" { config.calibrationCheckpoint=CalibrationCheckpoint(stage:.draining) }
   if scenario == "locked" { defaults.set(true,forKey:"settingsLock") }
   try! config.save()
-  model=ChargeModel(dashboardDefaults:defaults,observeLid:false,screenLockRequest:{preconditionFailure("no screen lock")},readBattery:{ [weak self] in self?.reads += 1; return BatteryReading(percent:50,connected:true,charging:false) })
+  model=ChargeModel(automaticRead:nil,dashboardDefaults:defaults,observeLid:false,screenLockRequest:{preconditionFailure("no screen lock")},readBattery:{ [weak self] in self?.reads += 1; return BatteryReading(percent:50,connected:true,charging:false) })
   production.model=model
   if scenario == "quit" { try! model.prepareForQuit(request:{_ in preconditionFailure("no quit IPC")}) }
   if scenario == "reset" {
