@@ -1,6 +1,7 @@
 // Real production model/timer under AppKit modal and event-tracking loops.
 // Isolated configuration, injected battery, disabled hardware/system actions.
 import AppKit
+import Combine
 import Foundation
 import ChargeCore
 import ChargeHardware
@@ -9,6 +10,7 @@ import ChargeHardware
  let root: URL
  var model: ChargeModel!
  var reads: [Double]=[]
+ var readingSubscription: AnyCancellable?
  var defaults: UserDefaults!
  var suite=""
  init(root: URL) {self.root=root}
@@ -16,10 +18,12 @@ import ChargeHardware
   suite="org.opencharge.refresh-defaults."+UUID().uuidString;defaults=UserDefaults(suiteName:suite)!
   defaults.set(false,forKey:"dashboardBackgroundUpdates");defaults.set(false,forKey:"updatesAutomatic")
   var config=Configuration();config.historyEnabled=false;config.notifications=false;config.systemActionsEnabled=false;try! config.save()
-  model=ChargeModel(dashboardDefaults:defaults,observeLid:false,readBattery:{[weak self] in
-   self?.reads.append(ProcessInfo.processInfo.systemUptime)
-   return BatteryReading(percent:50,connected:true,charging:false)
-  })
+  let sample: BatterySampleMonitor.Read = { BatteryReading(percent:50,connected:true,charging:false) }
+  model=ChargeModel(automaticRead:sample,dashboardDefaults:defaults,observeLid:false,readBattery:sample)
+  readingSubscription=model.$reading.dropFirst().sink { [weak self] reading in
+   guard reading?.percent == 50 else { return }
+   MainActor.assumeIsolated { self?.reads.append(ProcessInfo.processInfo.systemUptime) }
+  }
   precondition(!model.config.hardwareEnabled)
   let window=NSWindow(contentRect:NSRect(x:0,y:0,width:460,height:130),styleMask:[.titled],backing:.buffered,defer:false)
   window.title="OpenCharge 刷新验证（模拟电池）"
