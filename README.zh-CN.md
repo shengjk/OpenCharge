@@ -31,7 +31,7 @@ open dist/OpenCharge.app
 
 ## 当前状态
 
-已在一台 Apple 芯片 Mac 上限时验证暂停和恢复充电，以及持续主动放电。达到指定电量后自动停止、完整校准循环、MagSafe 灯光效果和睡眠恢复仍待实机验证。兼容性取决于具体机型和固件。详见[功能状态](docs/STATUS.md)和[实机测试记录](docs/HARDWARE.md)。
+已在一台 Apple 芯片 Mac 上限时验证暂停和恢复充电、持续主动放电，以及达到指定系统电量后自动停止。完整校准循环、MagSafe 灯光效果和睡眠恢复仍待实机验证。兼容性取决于具体机型和固件。详见[功能状态](docs/STATUS.md)和[实机测试记录](docs/HARDWARE.md)。
 
 ```sh
 bash Scripts/check.sh

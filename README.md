@@ -32,7 +32,7 @@ New installations start in monitoring mode. Hardware control requires a separate
 
 ## What works and what remains
 
-Bounded tests on one Apple silicon Mac verified pausing and resuming charging and sustained active discharge. Automatic stop at the chosen discharge percentage, a complete calibration cycle, MagSafe effects and sleep recovery still require hardware validation. Compatibility varies by Mac model and firmware. See [status and limitations](docs/STATUS.md) and the [hardware test record](docs/HARDWARE.md).
+Bounded tests on one Apple silicon Mac verified pausing and resuming charging, sustained active discharge, and automatic stop at a selected system battery percentage. A complete calibration cycle, MagSafe effects and sleep recovery still require hardware validation. Compatibility varies by Mac model and firmware. See [status and limitations](docs/STATUS.md) and the [hardware test record](docs/HARDWARE.md).
 
 ## Build and verify
 
