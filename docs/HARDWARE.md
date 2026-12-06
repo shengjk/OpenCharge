@@ -156,7 +156,7 @@ This was a basic daily pilot on one host. The observed battery was already above
 
 ## Ordinary confirmed-exit recovery — 0.3.58
 
-The ordinary prepared-exit extension preserves the fixed-key recovery journal across an explicitly confirmed graceful service exit. Preparation retains the normal watchdog, final confirmation selects retention, and pending recovery overrides retention. The next same-boot helper startup still restores captured original values; it does not treat the retained target as a new unrestricted default. Existing compare-and-restore protection against external changes is unchanged. See [Quit and discharge recovery](QUIT.md) for request, cancellation, compatibility and evidence limits. The reviewed installed helper has not been updated to or exercised this new behavior.
+The ordinary prepared-exit extension preserves the fixed-key recovery journal across an explicitly confirmed graceful service exit. Preparation retains the normal watchdog, final confirmation selects retention, and pending recovery overrides retention. The next same-boot helper startup still restores captured original values; it does not treat the retained target as a new unrestricted default. Existing compare-and-restore protection against external changes is unchanged. See [Quit and discharge recovery](QUIT.md) for request, cancellation, compatibility and evidence limits. The matching 0.3.99 helper was later installed and exercised for application exit; see the observations below. The graceful helper shutdown path remains unverified on hardware.
 
 A read-only observation on 2026-11-04 found OpenCharge not running and another controller active. The saved OpenCharge hardware opt-in remained enabled, but that does not show ongoing takeover. The pilot observations above are historical; no controller was switched by publishing the later releases.
 
@@ -195,6 +195,12 @@ On 2026-12-05, the published ARM64 app and matching helper ran with an isolated 
 On 2026-12-05, the published ARM64 app and matching helper ran on MacBookPro17,1 (macOS 26.3) with an isolated Automatic policy, a charge limit below the current 89% system reading, and the stop-on-quit option enabled. The original registers permitted charging. The app then inhibited charging without cutting input and exited successfully after a normal macOS application termination request targeted to its process and bundle.
 
 For 52 seconds after the app exited, the helper remained running and readback retained `CHTE=1` with `CHIE=0`, beyond the ordinary 45-awake-second lease. Explicit restore succeeded afterward, returned both registers to baseline, and the previous controller was reopened. This establishes retention after ordinary app quit on this setup. Helper shutdown, sleep, reboot and power-off were outside the test.
+
+## Recovery after abrupt app termination — 0.3.99
+
+On 2026-12-06, the published ARM64 app and matching helper ran on MacBookPro17,1 (macOS 26.3). With the system battery at 89%, an isolated Automatic policy with an 88% limit and stop-on-quit enabled changed the registers from `CHTE=0, CHIE=0` to `CHTE=1, CHIE=0`. After the isolated app process was terminated with SIGKILL, the same helper process returned both registers to baseline. The first restored readback was 46.3 seconds after termination, with no explicit restore request. The previous controller was then reopened.
+
+This exercised the ordinary awake lease after app loss before exit preparation. The readback establishes control-register recovery on this setup. Physical charging resumption and recovery across helper shutdown, sleep, reboot or power-off remain unverified by this run.
 
 ### Read-only power telemetry
 
