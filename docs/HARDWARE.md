@@ -190,6 +190,12 @@ At 231 seconds the battery still reported 91%, the app was in Discharge, and the
 
 On 2026-12-05, the published ARM64 app and matching helper ran with an isolated Automatic policy on MacBookPro17,1 (macOS 26.3). The system battery stayed at 90%. The initial 93% limit allowed charging at the control register. A scheduled change to 89% inhibited charging at 27 seconds. A scheduled return to 93% released inhibition at 50 seconds. The input-inhibit register stayed clear, and the battery reported no charging throughout this observation. The test establishes policy-to-register transitions and scheduled execution on this host. It does not establish a naturally crossing battery level or physical charging resumption. The guard acknowledged restore, verified the original register values, and reopened the previous controller.
 
+## Ordinary app quit with charging paused — 0.3.99
+
+On 2026-12-05, the published ARM64 app and matching helper ran on MacBookPro17,1 (macOS 26.3) with an isolated Automatic policy, a charge limit below the current 89% system reading, and the stop-on-quit option enabled. The original registers permitted charging. The app then inhibited charging without cutting input and exited successfully after a normal macOS application termination request targeted to its process and bundle.
+
+For 52 seconds after the app exited, the helper remained running and readback retained `CHTE=1` with `CHIE=0`, beyond the ordinary 45-awake-second lease. Explicit restore succeeded afterward, returned both registers to baseline, and the previous controller was reopened. This establishes retention after ordinary app quit on this setup. Helper shutdown, sleep, reboot and power-off were outside the test.
+
 ### Read-only power telemetry
 
 The shared app/CLI telemetry reader uses one serialized SMC connection for TB0T, PSTR, VD0R, ID0R and BRSC. PSTR is system-total watts (Float or sp78 metadata); measured DC input is Float VD0R volts × Float ID0R amps. Unsupported types, malformed sizes, unavailable keys and nonfinite/out-of-range readings fail independently. No charge-control keys, capability probes or helper writes are involved.
