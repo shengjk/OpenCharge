@@ -186,6 +186,10 @@ On 2026-12-05, an authorized bounded test ran the published v0.3.99 ARM64 app on
 
 At 231 seconds the battery still reported 91%, the app was in Discharge, and the input-inhibit register read `CHIE=8`. At 242 seconds the system battery reached 90%, the app had persisted Automatic, and the input register read `CHIE=0` while `CHTE` still inhibited charging. Those observations preceded cleanup. Cleanup received a restore acknowledgement, read both registers back at their pretest values and reopened the previous controller. This establishes target-stop behavior for the tested Apple silicon model and setup. Physical unplug/replug, sleep, calibration, and other Mac models remain outside this observation.
 
+## Automatic limit transitions with scheduled changes — 0.3.99
+
+On 2026-12-05, the published ARM64 app and matching helper ran with an isolated Automatic policy on MacBookPro17,1 (macOS 26.3). The system battery stayed at 90%. The initial 93% limit allowed charging at the control register. A scheduled change to 89% inhibited charging at 27 seconds. A scheduled return to 93% released inhibition at 50 seconds. The input-inhibit register stayed clear, and the battery reported no charging throughout this observation. The test establishes policy-to-register transitions and scheduled execution on this host. It does not establish a naturally crossing battery level or physical charging resumption. The guard acknowledged restore, verified the original register values, and reopened the previous controller.
+
 ### Read-only power telemetry
 
 The shared app/CLI telemetry reader uses one serialized SMC connection for TB0T, PSTR, VD0R, ID0R and BRSC. PSTR is system-total watts (Float or sp78 metadata); measured DC input is Float VD0R volts × Float ID0R amps. Unsupported types, malformed sizes, unavailable keys and nonfinite/out-of-range readings fail independently. No charge-control keys, capability probes or helper writes are involved.
