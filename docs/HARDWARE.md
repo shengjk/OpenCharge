@@ -202,6 +202,14 @@ On 2026-12-06, the published ARM64 app and matching helper ran on MacBookPro17,1
 
 This exercised the ordinary awake lease after app loss before exit preparation. The readback establishes control-register recovery on this setup. Physical charging resumption and recovery across helper shutdown, sleep, reboot or power-off remain unverified by this run.
 
+## Quit during active discharge — 0.3.100
+
+On MacBookPro17,1 running macOS 26.3, two normal termination requests during input inhibition on 0.3.99 ended in SIGTRAP. Crash reports showed an AppKit constraint update exception involving the hosting view in the deferred termination loop. The isolated guard verified restoration and reopened the previous controller.
+
+The 0.3.100 ARM64 build used the existing 0.3.99 helper with a temporary 79% target at 80% battery, an attached cable, one display and the lid open. Three consecutive observations showed battery power, both connection indicators false and `CHIE=8` with `CHTE=1`. At 2.22 seconds after the normal quit request, the app was still running, macOS reported AC power, both connection indicators were true and the original `CHIE=0, CHTE=1` state had returned. At 3.20 seconds the process had exited with code zero. The helper reported recovery ready, both registers matched baseline before cleanup and the prior controller was reopened.
+
+This run verified the exit sequence and power-source transition. The current sample during input inhibition was 0 mA. Charging current, sustained discharge rate and a target percentage change require separate measurements.
+
 ### Read-only power telemetry
 
 The shared app/CLI telemetry reader uses one serialized SMC connection for TB0T, PSTR, VD0R, ID0R and BRSC. PSTR is system-total watts (Float or sp78 metadata); measured DC input is Float VD0R volts × Float ID0R amps. Unsupported types, malformed sizes, unavailable keys and nonfinite/out-of-range readings fail independently. No charge-control keys, capability probes or helper writes are involved.

@@ -43,3 +43,8 @@ Ordinary confirmation does not discard the journal. Cancel Quit therefore remain
 An older helper does not advertise the capability. The app preserves the published live-helper retain request for that helper; it does not claim the new graceful-service-exit behavior. Installing source alone cannot upgrade a running service. On one Apple silicon Mac, the matching v0.3.99 app and helper retained inhibition beyond the ordinary lease after a normal app quit, then restored the original registers on request. See the [hardware observation](HARDWARE.md#ordinary-app-quit-with-charging-paused--0399). The helper stayed running throughout that test. A separate [abrupt app termination test](HARDWARE.md#recovery-after-abrupt-app-termination--0399) with the same option enabled observed baseline restoration after 46.3 seconds without an explicit restore request.
 
 Validation includes 300 core methods, an actual model fixture with injected requests, and the production ordinary planner/journal with injected registers on arm64 and x86_64 on the current host. These checks cover retained originals, discharge cleanup, committed versus uncommitted service cleanup, same-boot recovery and external changes. They do not terminate the real service, mutate SMC, or exercise physical shutdown/reboot.
+
+
+## Discharge recovery window in 0.3.100
+
+The exit dialog keeps the title and actions visible while its status and recovery details scroll. During deferred termination AppKit owns the content size and the hosting controller disables automatic sizing on macOS 13 and later. The native fixture exercises the waiting window and its successful reply. A [hardware run](HARDWARE.md#quit-during-active-discharge--03100) observed input restoration and AC power before the app exited normally.

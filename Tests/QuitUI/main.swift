@@ -1,6 +1,12 @@
 // Native AppKit termination harness. No ChargeModel, helper, telemetry or hardware access.
 import AppKit
+import SwiftUI
 import ChargeCore
+
+@MainActor private protocol QuitWindowSizing {
+ var sizingOptions: NSHostingSizingOptions { get }
+}
+extension NSHostingController: QuitWindowSizing {}
 
 @MainActor final class FixtureDelegate: NSObject, NSApplicationDelegate {
  var window: NSWindow!
@@ -26,7 +32,7 @@ import ChargeCore
   let menu = NSMenu(); let root = NSMenuItem(); menu.addItem(root); let app = NSMenu(); root.submenu = app
   app.addItem(withTitle: "Quit Fixture", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"); NSApp.mainMenu = menu
   if let scripted {
-   precondition(["commit-success","prepare-cancel","commit-retry","commit-force","prepare-retry","local-final-cancel","lease-renew-cancel"].contains(scripted))
+   precondition(["commit-success","prepare-cancel","commit-retry","commit-force","prepare-retry","local-final-cancel","lease-renew-cancel","discharge-window"].contains(scripted))
    scenario = scripted; record("started")
    let timer = Timer(timeInterval:0.1,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.driveScript() } }
    scriptTimer = timer; RunLoop.main.add(timer,forMode:.common); RunLoop.main.add(timer,forMode:.modalPanel)
@@ -48,6 +54,15 @@ import ChargeCore
  }
  func driveScript() {
   guard let flow else { return }
+  if scenario == "discharge-window", flow.phase == .waiting, !events.contains("stable-window") {
+   guard let dialog = NSApp.windows.first(where: { $0.identifier?.rawValue == "OpenChargeQuit" }),
+         let host = dialog.contentViewController as? QuitWindowSizing else {
+    preconditionFailure("Missing discharge recovery dialog")
+   }
+   precondition(host.sizingOptions.isEmpty, "Automatic window constraints during deferred termination")
+   precondition(dialog.isVisible && dialog.contentLayoutRect.height >= 200)
+   record("stable-window")
+  }
   if scenario == "prepare-cancel", flow.phase == .waiting { flow.cancel() }
   else if scenario == "lease-renew-cancel", flow.phase == .needsDecision, events.contains("renew") { flow.cancel() }
   else if scenario == "prepare-retry", flow.phase == .needsDecision { flow.retry() }
@@ -69,7 +84,8 @@ import ChargeCore
    if (scenario == "failure" || scenario == "prepare-retry") && attempts == 1 { throw NSError(domain: "FakeHelper", code: 1, userInfo: [NSLocalizedDescriptionKey: "假服务暂不可用（未发送硬件请求）"]) }
   }, readPower: { [self] in
    record("power-read")
-   return scenario != "timeout" && scenario != "lease-renew-cancel" && ProcessInfo.processInfo.systemUptime - started >= 1 ? .external : .unknown
+   if scenario == "timeout" || scenario == "lease-renew-cancel" { return .unknown }
+   return ProcessInfo.processInfo.systemUptime - started >= 1 ? .external : .unknown
   }, cancelControl: { [self] in precondition(!commitAttempted); record("cancel-control") }, renewPreparation:{ [self] in record("renew") }, finalize: { [self] in
    finalCalls += 1; record("confirm-\(finalCalls)")
    if scenario == "local-final-cancel" { throw NSError(domain:"FakeHelper",code:2) }

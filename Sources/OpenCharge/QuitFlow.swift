@@ -30,10 +30,14 @@ import ChargeHardware
  }
  func start() {
   guard beginPreparation() else { return }
-  let view = NSHostingController(rootView: QuitView(flow: self).padding(24).frame(width: 470))
+  let size = NSSize(width: 470, height: 270)
+  let view = NSHostingController(rootView: QuitView(flow: self).padding(24).frame(width: size.width, height: size.height))
+  // Keep progress updates from resizing the window inside AppKit's termination loop.
+  if #available(macOS 13, *) { view.sizingOptions = [] }
   let window = NSWindow(contentViewController: view); self.window = window
   window.title = NSLocalizedString("OpenCharge · 正在退出", comment: ""); window.identifier = NSUserInterfaceItemIdentifier("OpenChargeQuit")
-  window.styleMask = [.titled, .closable]; window.isReleasedWhenClosed = false; window.delegate = self; window.center()
+  window.styleMask = [.titled, .closable]; window.isReleasedWhenClosed = false; window.delegate = self
+  window.setContentSize(size); window.center()
   window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
   startTimer()
   let renewal = Timer(timeInterval:5,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.renewLease() } }
@@ -105,9 +109,13 @@ private struct QuitView: View {
  var body: some View {
   VStack(alignment: .leading, spacing: 16) {
    Text(NSLocalizedString("正在退出 OpenCharge", comment: "")).font(.headline)
-   SelectableStatusText(text: flow.message)
-   if flow.phase == .preparing || flow.phase == .waiting { ProgressView().controlSize(.small) }
-   Text(flow.irreversible ? NSLocalizedString("退出确认已开始，可能已经写入最终限额。可重试确认或仍然退出；此时取消无法保证恢复原值。",comment:"") : NSLocalizedString("取消退出后会保留应用并进入监测模式，需要你明确重新启用充电控制。尚未确认恢复时仍然退出，可能导致显示短暂黑屏；服务恢复仍可能等待心跳超时。", comment: "")).font(.caption).presentationSecondary()
+   ScrollView {
+    VStack(alignment: .leading, spacing: 12) {
+     SelectableStatusText(text: flow.message)
+     if flow.phase == .preparing || flow.phase == .waiting { ProgressView().controlSize(.small) }
+     Text(flow.irreversible ? NSLocalizedString("退出确认已开始，可能已经写入最终限额。可重试确认或仍然退出；此时取消无法保证恢复原值。",comment:"") : NSLocalizedString("取消退出后会保留应用并进入监测模式，需要你明确重新启用充电控制。尚未确认恢复时仍然退出，可能导致显示短暂黑屏；服务恢复仍可能等待心跳超时。", comment: "")).font(.caption).presentationSecondary()
+    }.frame(maxWidth: .infinity, alignment: .leading)
+   }
    HStack {
     Button(NSLocalizedString("取消退出", comment: "")) { flow.cancel() }.keyboardShortcut(.cancelAction).disabled(!flow.canCancel)
     if flow.phase == .needsDecision || flow.finalizationFailed {

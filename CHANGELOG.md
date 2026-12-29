@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.100
+
+- Fix a quit-window crash while waiting for power recovery after active discharge. Long recovery messages scroll while the action buttons stay visible.
+
 ## 0.3.99
 
 - Localize the Battery Temperature and Charge Limit shortcut titles in English and Simplified Chinese.

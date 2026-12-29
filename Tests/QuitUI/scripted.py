@@ -7,7 +7,7 @@ assert info['CFBundleIdentifier'] == 'org.opencharge.quitfixture'
 executable = app/'Contents/MacOS/QuitFixture'
 results = []
 with tempfile.TemporaryDirectory(prefix='opencharge-quit-native-') as temporary:
-    for scenario in ['commit-success','prepare-cancel','commit-retry','commit-force','prepare-retry','local-final-cancel','lease-renew-cancel']:
+    for scenario in ['discharge-window','commit-success','prepare-cancel','commit-retry','commit-force','prepare-retry','local-final-cancel','lease-renew-cancel']:
         log = Path(temporary)/(scenario+'.json')
         env = dict(os.environ, OPENCHARGE_QUIT_SCRIPT=scenario, OPENCHARGE_QUIT_LOG=str(log))
         # Popen owns this exact child. No application lookup or broad process termination.
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='opencharge-quit-native-') as temporary:
             try: child.communicate(timeout=5)
             except subprocess.TimeoutExpired: child.kill(); child.communicate()
             raise AssertionError('Owned fake fixture timed out: '+scenario)
-        assert child.returncode == 0, (scenario, stderr.decode(errors='replace')[-2000:])
+        assert child.returncode == 0, (scenario, child.returncode, stderr.decode(errors='replace')[-2000:])
         events = json.loads(log.read_text())
         assert events[0] == 'started' and events[-1] == 'terminated', (scenario, events)
         (app.parent/'scripted-last-events.json').write_text(json.dumps({'scenario':scenario,'events':events},indent=2)+'\n')
@@ -34,6 +34,8 @@ with tempfile.TemporaryDirectory(prefix='opencharge-quit-native-') as temporary:
             assert 'cancel-control' not in events and 'reply-no' not in events and events.count('reply-yes') == 1
             assert len(confirmations) == (2 if scenario == 'commit-retry' else 1)
             assert events.index(confirmations[-1]) < events.index('reply-yes') < events.index('terminated')
+        if scenario == 'discharge-window':
+            assert events.index('prepare-1') < events.index('stable-window') < events.index('confirm-1'), events
         if scenario == 'lease-renew-cancel':
             assert 'renew' in events and events.index('renew') < events.index('cancel-control')
             assert all(x != 'power-read' for x in events[events.index('renew')+1:]), events
