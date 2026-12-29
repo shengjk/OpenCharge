@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.102
+
+- Reveal the battery or connected power adapter serial number on demand on the dashboard. Each value hides automatically after 30 seconds or when the dashboard loses focus. These identifiers stay out of ordinary readings, history, diagnostic exports and CLI output.
+
 ## 0.3.101
 
 - Show or hide the menu bar item independently of its display style. Hiding the last visible icon restores the other one. When the menu bar item is hidden, Command-3 and Command-4 open the standalone panel and its editor.

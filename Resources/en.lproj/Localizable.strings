@@ -810,3 +810,8 @@
 "原始容量比值" = "Raw capacity ratio";
 
 "硬件电量来源：%@" = "Hardware percentage source: %@";
+"电池序列号" = "Battery serial number";
+"电源适配器序列号" = "Power adapter serial number";
+"显示序列号" = "Show serial number";
+"隐藏序列号" = "Hide serial number";
+"设备未提供可用的序列号" = "Serial number unavailable";

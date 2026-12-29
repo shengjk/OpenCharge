@@ -5,6 +5,32 @@ import ChargeCore
 
 @MainActor func batteryChannelChecks() async throws {
  precondition(ProcessInfo.processInfo.environment["OPENCHARGE_DATA_DIR"] != nil)
+ let now = Date(timeIntervalSince1970: 100)
+ var disclosure = SerialDisclosure()
+ var probes = 0
+ func probe() -> String? { probes += 1; return "SAMPLE-001" }
+ disclosure.verify(now:now,read:probe)
+ precondition(probes == 0 && disclosure.value == nil)
+ disclosure.toggle(now:now,read:probe)
+ precondition(probes == 1 && disclosure.value == "SAMPLE-001")
+ disclosure.verify(now:now.addingTimeInterval(29),read:probe)
+ precondition(probes == 2 && disclosure.value == "SAMPLE-001")
+ disclosure.verify(now:now.addingTimeInterval(30),read:probe)
+ precondition(probes == 2 && disclosure.value == nil && disclosure.deadline == nil)
+ disclosure.toggle(now:now,read:probe)
+ disclosure.verify(now:now.addingTimeInterval(1),read:{"SWAPPED"})
+ precondition(disclosure.deadline == nil && disclosure.value == nil)
+ disclosure.toggle(now:now,read:probe)
+ disclosure.verify(now:now.addingTimeInterval(1),read:{nil})
+ precondition(disclosure.deadline == nil && disclosure.value == nil)
+ disclosure.toggle(now:now,read:{nil})
+ precondition(disclosure.deadline != nil && disclosure.value == nil)
+ disclosure.toggle(now:now,read:probe)
+ precondition(disclosure.deadline == nil && probes == 4)
+ disclosure.toggle(now:now,read:probe)
+ disclosure.verify(now:now.addingTimeInterval(-1),read:probe)
+ precondition(disclosure.value == nil && probes == 5)
+ print("PASS hidden/deferred identifiers, timeout, rollback, replacement, disconnect and explicit dismissal")
  let root = Configuration.directory.appendingPathComponent("channel-"+UUID().uuidString)
  try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
  defer { try? FileManager.default.removeItem(at:root) }

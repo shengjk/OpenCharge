@@ -42,6 +42,7 @@ struct OverviewView: View {
    if preferences.layout.specifications.contains(.hardwarePercent), let source = d.reading?.hardwarePercentageSource {
     Text(String.localizedStringWithFormat(NSLocalizedString("硬件电量来源：%@", comment: ""), source.displayName)).font(.caption).presentationSecondary().fixedSize(horizontal: false, vertical: true)
    }
+   ComponentSerialRow(component: .battery, sampleDate: d.reading?.date, focused: d.focused)
    if let nominal = d.reading?.nominalCapacityMAH { Text(String(format: NSLocalizedString("系统标称容量：%.0f mAh · 与满充容量分别记录", comment: ""), nominal)).font(.caption).presentationSecondary() }
    if let macOSHealth = d.reading?.macOSHealthPercent { Text(String.localizedStringWithFormat(NSLocalizedString("macOS 最大容量：%.0f%%", comment: ""), macOSHealth)).font(.caption).presentationSecondary() }
    if let macOSCondition = d.reading?.macOSHealthCondition { Text(String.localizedStringWithFormat(NSLocalizedString("macOS 电池状况：%@", comment: ""), macOSCondition)).font(.caption).presentationSecondary() }
@@ -51,6 +52,7 @@ struct OverviewView: View {
    Card(NSLocalizedString("适配器与功耗", comment: "")) {
    Text(d.reading?.adapterName ?? NSLocalizedString("适配器名称不可用", comment: "")).font(.headline)
    Text(d.reading?.adapterManufacturer ?? NSLocalizedString("制造商不可用", comment: "")).font(.caption).presentationSecondary()
+   ComponentSerialRow(component: .adapter, sampleDate: d.reading?.date, focused: d.focused)
    HStack { Metric(label: NSLocalizedString("适配器额定", comment: ""), value: d.reading?.adapterWatts.map { String(format: "%.0f W", $0) } ?? "—", icon: "powerplug"); Metric(label: NSLocalizedString("实际电源输入", comment: ""), value: d.reading?.adapterPowerW.map { String(format: "%.1f W", $0) } ?? "—", icon: "bolt"); Metric(label: NSLocalizedString("系统负载", comment: ""), value: d.reading?.systemPowerW.map { String(format: "%.1f W", $0) } ?? "—", icon: "laptopcomputer") }
    if let source = d.reading?.adapterPowerSource {
     Text(String.localizedStringWithFormat(NSLocalizedString("输入功率来源：%@", comment: ""), source.displayName)).font(.caption).presentationSecondary().fixedSize(horizontal: false, vertical: true)

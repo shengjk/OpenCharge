@@ -16,6 +16,33 @@ import ChargeHardware
    "NominalChargeCapacity": 4400, "DesignCapacity": 5000, "ExternalConnected": true]
   let source: [String: Any] = [kIOPSBatteryHealthKey: "Normal", kIOPSBatteryHealthConditionKey: "CheckBattery"]
   let base = try decode(properties, source: source)
+  // Component identifiers stay outside Codable telemetry even when the registry contains both.
+  var sample = properties
+  sample["Serial"] = "  PACK-0098  "
+  sample["AdapterDetails"] = ["SerialString":"ADAPTER-1234", "SerialNumber": 75, "AdapterID": 1000] as [String:Any]
+  check(PowerComponent.battery.serial(in: sample) == "PACK-0098", "pack serial is read independently")
+  check(PowerComponent.adapter.serial(in: sample) == "ADAPTER-1234", "preserve adapter letters and leading zeroes")
+  let snapshotData = try JSONEncoder().encode(decode(sample))
+  let json = String(decoding: snapshotData, as: UTF8.self)
+  check(!json.contains("PACK-0098") && !json.contains("ADAPTER-1234"), "serialized readings omit component identifiers")
+  sample["ExternalConnected"] = false
+  check(PowerComponent.adapter.serial(in:sample) == nil, "reject cached adapter while detached")
+  check(PowerComponent.battery.serial(in:sample) == "PACK-0098", "battery remains readable while unplugged")
+  sample["ExternalConnected"] = true
+  sample["AppleRawExternalConnected"] = false
+  check(PowerComponent.adapter.serial(in:sample) == nil, "raw disconnect invalidates the old adapter")
+  sample.removeValue(forKey:"AppleRawExternalConnected")
+  sample["AdapterDetails"] = ["SerialNumber": NSNumber(value: 4294967295)]
+  check(PowerComponent.adapter.serial(in:sample) == "4294967295", "numeric adapter serial keeps its full width")
+  for bad: Any in [true, -3, 2.25, 0, " ", "000000", "bad\nvalue", "bad\u{202e}value", String(repeating:"A",count:129)] {
+   sample["Serial"] = bad
+   sample["AdapterDetails"] = ["SerialNumber":bad, "AdapterID":42, "Model":"not-a-serial"] as [String:Any]
+   check(PowerComponent.battery.serial(in:sample) == nil && PowerComponent.adapter.serial(in:sample) == nil, "reject missing and malformed identifiers")
+  }
+  check(PowerComponent.battery.serial(in:["BatteryInstalled":false,"Serial":"OLD"]) == nil, "missing battery masks stale pack identity")
+  check(PowerComponent.adapter.serial(in:["AdapterDetails":["SerialString":"OLD"]]) == nil, "missing connection does not imply AC")
+  check(PowerComponent.battery.serial(in:["IOPlatformSerialNumber":"MAC-001"]) == nil, "never substitute host identity")
+
   check(base.fullCapacityMAH == 4200 && base.nominalCapacityMAH == 4400 && base.healthPercent == 84, "raw and nominal capacities must remain distinct")
   check(base.condition == "Normal" && base.healthCondition == "CheckBattery", "health assessment must not be replaced by a service hint")
   check(base.temperature == 30 && base.registryTemperature == 30 && base.virtualTemperature == 35 && base.temperatureSource == .registry, "registry and virtual sensors must remain distinct")
