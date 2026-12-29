@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.103
+
+- Display at most 60 minutes when the full-charge hold starts or resumes during calibration. The transition to the daily charge limit still occurs after the one-hour guard expires.
+
 ## 0.3.102
 
 - Reveal the battery or connected power adapter serial number on demand on the dashboard. Each value hides automatically after 30 seconds or when the dashboard loses focus. These identifiers stay out of ordinary readings, history, diagnostic exports and CLI output.

@@ -61,7 +61,8 @@ public struct Decision: Codable, Sendable {
 }
 public struct CalibrationCheckpoint: Codable, Equatable, Sendable {
  // Return after the elapsed count exceeds 3600 whole seconds.
- fileprivate static let holdDuration: TimeInterval = 3601
+ private static let holdMinutes = 60
+ fileprivate static let holdDuration = TimeInterval(holdMinutes * 60 + 1)
  public var stage: CalibrationStage
  public var holdingSince: Date?
  public init(stage: CalibrationStage, holdingSince: Date? = nil) { self.stage = stage; self.holdingSince = holdingSince }
@@ -69,7 +70,8 @@ public struct CalibrationCheckpoint: Codable, Equatable, Sendable {
   guard stage == .holding, let holdingSince else { return nil }
   let elapsed = date.timeIntervalSince(holdingSince)
   guard (0..<Self.holdDuration).contains(elapsed) else { return nil }
-  return Int(ceil((Self.holdDuration - elapsed) / 60))
+  // The extra second belongs to the transition guard, not a 61st displayed minute.
+  return min(Self.holdMinutes, Int(ceil((Self.holdDuration - elapsed) / 60)))
  }
 }
 public struct ChargeEngine: Sendable {

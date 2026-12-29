@@ -697,3 +697,10 @@ Power average fixtures exercise query-time seeding, repeated values, previous pl
 ## Menu bar and Dock visibility
 
 Run `bash Scripts/test-dashboard.sh --status-visibility` in an active macOS desktop session. This opt-in process uses a temporary data directory, isolated preferences and injected battery readings. It opens its own real status item, checks the app activation policy when exchanging the two entry points, opens and edits the standalone panel, and exercises reset. The ordinary dashboard suite covers preference reload, legacy values, managed settings and recovery from a configuration with both icons hidden.
+
+
+## Component privacy and calibration recovery
+
+On an Apple silicon Mac, a local in-memory comparison of the battery and attached adapter identifiers against 0.3.102 ARM64 CLI output passed for `status`, `status --json`, `explain` and files generated in a temporary configuration directory. The check logged only pass/fail results.
+
+The calibration regression round-trips the recovered hold checkpoint through JSON, checks the first fractional second and minute boundaries, then exercises the production engine at 3600 and 3601 seconds with simulated readings.

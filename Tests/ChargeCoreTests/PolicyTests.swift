@@ -355,7 +355,12 @@ final class PolicyTests: XCTestCase {
    _ = engine.decide(full, policy: policy)
    XCTAssertEqual(engine.holdingSince, full.date)
 
-   var resumed = ChargeEngine(checkpoint: engine.checkpoint)
+   let saved = try! JSONEncoder().encode(engine.checkpoint)
+   let recovered = try! JSONDecoder().decode(CalibrationCheckpoint.self, from: saved)
+   var resumed = ChargeEngine(checkpoint: recovered)
+   XCTAssertEqual(recovered.remainingHoldMinutes(at: full.date), 60)
+   XCTAssertEqual(recovered.remainingHoldMinutes(at: full.date.addingTimeInterval(0.5)), 60)
+   XCTAssertEqual(recovered.remainingHoldMinutes(at: full.date.addingTimeInterval(61)), 59)
    XCTAssertEqual(resumed.checkpoint.remainingHoldMinutes(at: sample(100, seconds: 360).date), 60)
    XCTAssertEqual(resumed.checkpoint.remainingHoldMinutes(at: sample(100, seconds: 3900).date), 1)
    XCTAssertNil(resumed.checkpoint.remainingHoldMinutes(at: sample(100, seconds: 3901).date))
