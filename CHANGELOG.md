@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.105
+
+- Add an optional Adapter and Power Use widget to the menu bar and its preview. Existing layouts retain their order. Disconnected supplies show dashes to prevent stale readings.
+
 ## 0.3.104
 
 - Show the reported adapter voltage, current limit and measured input as a share of the adapter rating in the dashboard. Missing readings display a dash. Values above 100% remain visible.

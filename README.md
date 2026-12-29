@@ -6,6 +6,7 @@ A local-first macOS battery manager with a native dashboard, menu-bar controls, 
 
 ## Features
 
+- Long-press a menu bar widget and add **Adapter and Power Use** to see the supply name, manufacturer, rating, sampled input, voltage, current limit and percentage of rated power.
 - Charge limits, Sailing hysteresis, timed thermal protection, Top Up, discharge and resumable calibration policies.
 - Separate idle and system/lid sleep protection, automatic discharge/calibration protection, recovery journals and optional foreground lid locking.
 - Deferred discharge-exit recovery with retry, cancellation and explicit timeout choices.

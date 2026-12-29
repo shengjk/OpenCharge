@@ -4,12 +4,28 @@ import ChargeHardware
 
 /// AdapterDetails describes the available output profile. Input power is sampled separately.
 struct AdapterOutputSummary {
+ let name: String
+ let manufacturer: String
+ let rating: String
+ let input: String
  let voltage: String
  let currentLimit: String
  let inputShare: String
 
  init(_ reading: BatteryReading?) {
   let adapter = reading?.connected == true && reading?.physicalAdapterConnected != false ? reading : nil
+  name = adapter?.adapterName ?? "—"
+  manufacturer = adapter?.adapterManufacturer ?? "—"
+  if let watts = adapter?.adapterWatts, watts.isFinite, watts > 0 {
+   rating = String(format: "%.0f W", watts)
+  } else {
+   rating = "—"
+  }
+  if let watts = adapter?.adapterPowerW, watts.isFinite, watts >= 0 {
+   input = String(format: "%.1f W", watts)
+  } else {
+   input = "—"
+  }
   func milliUnits(_ raw: Double?, unit: String) -> String {
    guard let raw, raw.isFinite, raw > 0, raw <= 100_000 else { return "—" }
    return String(format: "%.6g", raw / 1000) + " " + unit
@@ -18,7 +34,7 @@ struct AdapterOutputSummary {
   currentLimit = milliUnits(adapter?.adapterCurrentMA, unit: "A")
   guard let input = adapter?.adapterPowerW, input.isFinite, input >= 0,
         let rating = adapter?.adapterWatts, rating.isFinite, rating > 0,
-        (input / rating).isFinite else {
+        (input / rating * 100).isFinite else {
    inputShare = "—"
    return
   }

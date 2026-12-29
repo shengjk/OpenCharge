@@ -1,8 +1,8 @@
 import Foundation
 public enum PopoverWidget: String, Codable, CaseIterable, Identifiable {
- case specifications, powerFlow, energyApps, manualAwake, lowPower
+ case specifications, powerFlow, energyApps, manualAwake, lowPower, adapter
  public var id: Self { self }
- public var title: String { switch self { case .specifications: return NSLocalizedString("电池规格", comment: ""); case .powerFlow: return NSLocalizedString("能量流向", comment: ""); case .energyApps: return NSLocalizedString("高耗能应用", comment: ""); case .lowPower: return NSLocalizedString("电源模式", comment: ""); case .manualAwake: return NSLocalizedString("临时保活", comment: "") } }
+ public var title: String { switch self { case .adapter: return DashboardWidget.adapter.title; case .specifications: return NSLocalizedString("电池规格", comment: ""); case .powerFlow: return NSLocalizedString("能量流向", comment: ""); case .energyApps: return NSLocalizedString("高耗能应用", comment: ""); case .lowPower: return NSLocalizedString("电源模式", comment: ""); case .manualAwake: return NSLocalizedString("临时保活", comment: "") } }
 }
 public struct PopoverLayout: Codable, Equatable {
  public var widgets: [PopoverWidget]

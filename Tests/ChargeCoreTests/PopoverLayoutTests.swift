@@ -1,6 +1,15 @@
 import XCTest
 @testable import ChargeCore
 final class PopoverLayoutTests: XCTestCase {
+ func testAdapterIsOptInAndKeepsItsPosition() {
+  var layout = PopoverLayout()
+  XCTAssertFalse(layout.widgets.contains(.adapter))
+  layout.setVisible(.adapter, visible: true)
+  layout.move(.adapter, by: -1)
+  guard let saved = try? JSONEncoder().encode(layout),
+        let restored = try? JSONDecoder().decode(PopoverLayout.self, from: saved) else { return XCTFail("Layout round trip failed") }
+  XCTAssertEqual(restored.widgets, [.powerFlow, .adapter, .energyApps])
+ }
  func testDragMovesBothDirectionsAndArrowEdgesStayBounded() {
   var layout = PopoverLayout(widgets: [.specifications, .powerFlow, .energyApps])
   layout.move(.specifications, to: .energyApps)

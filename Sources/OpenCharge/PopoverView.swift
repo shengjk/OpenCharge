@@ -2,6 +2,31 @@ import SwiftUI
 import ChargeCore
 import ChargeHardware
 
+struct AdapterMenuView: View {
+ let reading: BatteryReading?
+
+ var body: some View {
+  let output = AdapterOutputSummary(reading)
+  VStack(alignment: .leading, spacing: 4) {
+   Text(verbatim: output.name).lineLimit(2).truncationMode(.middle)
+   Text(verbatim: output.manufacturer).lineLimit(1).presentationSecondary()
+   row(NSLocalizedString("适配器额定", comment: ""), output.rating)
+   row(NSLocalizedString("实际电源输入", comment: ""), output.input)
+   row(NSLocalizedString("适配器电压", comment: ""), output.voltage)
+   row(NSLocalizedString("适配器电流上限", comment: ""), output.currentLimit)
+   row(NSLocalizedString("输入占额定功率", comment: ""), output.inputShare)
+  }.font(.caption)
+ }
+
+ private func row(_ label: String, _ value: String) -> some View {
+  HStack {
+   Text(verbatim: label)
+   Spacer()
+   Text(verbatim: value).font(.caption.monospacedDigit())
+  }
+ }
+}
+
 struct MenuView: View {
  @EnvironmentObject var m: ChargeModel
  var consumer: PopoverConsumer = .preview
@@ -98,6 +123,8 @@ struct PopoverContents: View {
   case .specifications:
    if preferences.layout.specifications.isEmpty { Text(NSLocalizedString("未选择规格指标", comment: "")).font(.caption).presentationSecondary() }
    ForEach(preferences.layout.specifications) { spec in HStack { Text(spec.title).font(.caption); Spacer(); Text(BatterySpecificationFormatter.value(spec, reading: m.reading)).font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.65) } }
+  case .adapter:
+   AdapterMenuView(reading: m.reading)
   case .powerFlow:
    PowerFlowView(snapshot: PowerFlowSnapshot(adapterWatts: m.reading?.adapterPowerW, batteryWatts: m.watts, systemWatts: m.reading?.systemPowerW), animationEnabled: m.popoverVisible, compact: true, adapterConnected: m.reading?.physicalAdapterConnected ?? (m.reading?.connected ?? false))
   case .energyApps:

@@ -14,8 +14,16 @@ import ChargeHardware
  supply.adapterCurrentMA = 3000
  supply.adapterWatts = 60
  supply.adapterPowerW = 1.8
+ supply.adapterName = "USB-C"
+ supply.adapterManufacturer = "Example"
  let contract = AdapterOutputSummary(supply)
  precondition(contract.voltage == "20 V" && contract.currentLimit == "3 A" && contract.inputShare == "3%")
+ precondition(contract.name == "USB-C" && contract.manufacturer == "Example")
+ precondition(contract.rating == "60 W" && contract.input == "1.8 W")
+ supply.physicalAdapterConnected = false
+ let absent = AdapterOutputSummary(supply)
+ precondition(absent.name == "—" && absent.manufacturer == "—" && absent.rating == "—" && absent.input == "—")
+ supply.physicalAdapterConnected = true
  supply.adapterCurrentMA = 2250
  supply.adapterVoltageMV = 9050
  supply.adapterPowerW = 63
