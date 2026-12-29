@@ -4,6 +4,24 @@ import ChargeCore
 import ChargeHardware
 
 @MainActor func unavailableHelperChecks() async throws {
+ let ready = "chargeControl:CHTE, profile:recognizedFormat, forceDischarge:CHIE, chargeRecovery:ready"
+ let marker = SMCChargeController.handoffCapability
+ func probe(_ response: String) -> DischargeProtectionStatus {
+  var commands: [String] = []
+  let status = DischargeProtectionStatus.inspect { commands.append($0); return response }
+  precondition(commands == ["capabilities"])
+  return status
+ }
+ precondition(probe(ready) == .unconfirmed)
+ precondition(probe("chargeControl:CHTE, profile:recognizedFormat, chargeRecovery:ready," + marker) == .unsupported)
+ precondition(probe(ready + ",chargeControl:unavailable," + marker) == .unsupported)
+ precondition(probe(ready + ", " + marker) == .confirmed)
+ precondition(probe(ready + "," + marker + "," + marker) == .unconfirmed)
+ precondition(probe(ready + "," + marker + "extra") == .unconfirmed)
+ precondition(probe(ready + "," + marker + ",chargeRecovery:pending") == .recovering)
+ precondition(probe("chargeControl:unavailable," + marker) == .unsupported)
+ precondition(DischargeProtectionStatus.inspect { _ in throw HelperError.unavailable } == .unreachable)
+ print("PASS discharge helper check: capabilities only, missing, conflicting, recovering and unavailable responses")
  let original = try Configuration.load()
  defer { try? original.save() }
  var fixture = Configuration(); fixture.hardwareEnabled = false; fixture.systemActionsEnabled = false

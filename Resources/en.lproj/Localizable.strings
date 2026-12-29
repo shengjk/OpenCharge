@@ -818,3 +818,10 @@
 "适配器电压" = "Adapter voltage";
 "适配器电流上限" = "Adapter current limit";
 "输入占额定功率" = "Input as % of rating";
+"正在检查放电保护…" = "Checking discharge protection…";
+"后台服务已报告放电切换保护。" = "The helper reports discharge handoff protection.";
+"无法确认放电切换保护。请查看安装说明，更新后台服务后重新检查。" = "Discharge handoff protection is unconfirmed. See the installation guide, update the helper and check again.";
+"后台服务仍在恢复充电状态，请稍后重新检查。" = "The helper is restoring charge control. Check again later.";
+"无法连接后台服务，请检查安装状态。" = "Cannot reach the helper. Check its installation.";
+"当前服务未提供可识别的充电控制接口。" = "The helper reported no recognized charge control interface.";
+"检查放电保护" = "Check Discharge Protection";

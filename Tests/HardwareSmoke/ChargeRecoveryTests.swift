@@ -174,6 +174,8 @@ extension ChargeRecoveryTests {
     let client = SMCChargeController(batteryPresent: true, platform: platform,
      read: { backend.values[$0] }, write: { backend.writes.append($0); backend.values[$0] = $1 },
      authorized: { true }, recoveryStore: store, bootSession: boot)
+    precondition(client.capabilities().contains(SMCChargeController.handoffCapability))
+    precondition(backend.writes.isEmpty && store.data == nil)
     try client.apply(.forceDischarge)
     precondition(backend.values["CHIE"] == [8])
     let journal = store.data

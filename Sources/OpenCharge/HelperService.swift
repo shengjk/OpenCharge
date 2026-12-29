@@ -1,7 +1,39 @@
 import Foundation
+import ChargeCore
+import ChargeHardware
 import Combine
 import ServiceManagement
 import Security
+
+enum DischargeProtectionStatus: Equatable {
+ case checking, confirmed, unconfirmed, recovering, unreachable, unsupported
+
+ static func inspect(_ request: (String) throws -> String) -> Self {
+  do {
+   let fields = try request("capabilities").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+   if fields.contains("chargeRecovery:pending") { return .recovering }
+   let profiles = fields.filter { $0.hasPrefix("chargeControl:") }
+   let discharge = fields.filter { $0.hasPrefix("forceDischarge:") }
+   guard profiles.count == 1, profiles[0] != "chargeControl:unavailable", profiles[0] != "chargeControl:",
+         fields.filter({ $0.hasPrefix("profile:") }) == ["profile:recognizedFormat"],
+         discharge.count == 1, discharge[0] != "forceDischarge:unavailable", discharge[0] != "forceDischarge:" else { return .unsupported }
+   guard fields.filter({ $0.hasPrefix("chargeRecovery:") }) == ["chargeRecovery:ready"],
+         fields.filter({ $0.hasPrefix("chargeHandoff:") }) == [SMCChargeController.handoffCapability] else { return .unconfirmed }
+   return .confirmed
+  } catch { return .unreachable }
+ }
+
+ var message: String {
+  switch self {
+  case .checking: return NSLocalizedString("正在检查放电保护…", comment: "")
+  case .confirmed: return NSLocalizedString("后台服务已报告放电切换保护。", comment: "")
+  case .unconfirmed: return NSLocalizedString("无法确认放电切换保护。请查看安装说明，更新后台服务后重新检查。", comment: "")
+  case .recovering: return NSLocalizedString("后台服务仍在恢复充电状态，请稍后重新检查。", comment: "")
+  case .unreachable: return NSLocalizedString("无法连接后台服务，请检查安装状态。", comment: "")
+  case .unsupported: return NSLocalizedString("当前服务未提供可识别的充电控制接口。", comment: "")
+  }
+ }
+}
 
 enum HelperRegistrationStatus: Equatable {
  case enabled, requiresApproval, notRegistered, notFound, unavailable, unknown
@@ -46,6 +78,23 @@ extension HelperRegistrationBackend {
 
 /// Read-only status/preflight until an explicit button calls register or unregister.
 @MainActor final class HelperService: ObservableObject {
+ @Published private(set) var dischargeProtection: DischargeProtectionStatus?
+ private var probeID = UUID()
+
+ func checkDischargeProtection() {
+  guard !busy, dischargeProtection != .checking else { return }
+  let id = UUID()
+  probeID = id
+  dischargeProtection = .checking
+  DispatchQueue.global(qos: .utility).async {
+   let result = DischargeProtectionStatus.inspect(HelperClient.request)
+   DispatchQueue.main.async { [weak self] in
+    guard let self, self.probeID == id else { return }
+    self.dischargeProtection = result
+   }
+  }
+ }
+
  static let plistName = "org.opencharge.charged.plist"
  private let bundle: Bundle
  private var backend: HelperRegistrationBackend?
@@ -80,6 +129,8 @@ extension HelperRegistrationBackend {
  }
  private var unsupportedText: String { NSLocalizedString("此系统尚不支持应用内服务注册；可按安装说明使用开发服务。", comment: "") }
  func refresh() {
+  probeID = UUID()
+  dischargeProtection = nil
   installation = installationCheck()
   if !busy, backend?.removalPending != true, let backendFactory {
    let candidate = backendFactory(installation)

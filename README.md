@@ -33,6 +33,8 @@ open dist/OpenCharge.app
 
 New installations start in monitoring mode. Hardware control requires a separately installed privileged helper and explicit opt-in. Review the [setup guide](docs/HELPER-SETUP.md) before installing it. Keep only one charging controller active.
 
+In **Hardware Service**, choose **Check Discharge Protection** to query the running helper without enabling control. Helpers through 0.3.107 cannot report the protection marker. An unconfirmed result leaves physical behavior unknown. After a helper update, run the check again.
+
 ## What works and what remains
 
 Bounded tests on one Apple silicon Mac verified pausing and resuming charging, sustained active discharge, and automatic stop at a selected system battery percentage. A complete calibration cycle, MagSafe effects and sleep recovery still require hardware validation. Compatibility varies by Mac model and firmware. See [status and limitations](docs/STATUS.md) and the [hardware test record](docs/HARDWARE.md).

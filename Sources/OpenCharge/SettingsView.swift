@@ -138,6 +138,13 @@ struct HelperServiceView: View {
    Text(service.statusText).font(.callout)
    Text(service.preflightText).font(.caption).presentationSecondary()
    HStack {
+    Button(NSLocalizedString("检查放电保护", comment: "")) { service.checkDischargeProtection() }
+     .disabled(service.busy || service.dischargeProtection == .checking)
+    if let status = service.dischargeProtection {
+     Text(status.message).font(.caption).fixedSize(horizontal: false, vertical: true)
+    }
+   }
+   HStack {
     Button(NSLocalizedString("注册硬件服务", comment: "")) { Task { await m.registerHelperService() } }.disabled(!service.registrationAllowed || service.busy)
     Button(NSLocalizedString("刷新状态", comment: "")) { service.refresh() }
     Button(NSLocalizedString("查看安装说明", comment: "")) { if let url = Bundle.main.url(forResource: "HELPER-SETUP", withExtension: "md") { NSWorkspace.shared.open(url) } }

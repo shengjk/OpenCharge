@@ -45,12 +45,14 @@ public final class SMCChargeController {
   guard let value = try read(key) else { throw HardwareError.unavailable("Missing SMC key: \(key)") }; return value
  }
  private func writeKey(_ key: String, _ value: [UInt8]) throws { try write(key, value) }
+ public static let handoffCapability = "chargeHandoff:ownedKeysV1"
+
  public func capabilities() -> [String] {
   lock.lock(); defer { lock.unlock() }
   guard batteryPresent else { return ["chargeControl:unavailable", "internalBattery:absent"] }
   do {
    let profile = try detectedProfile()
-   var values = ["chargeControl:" + profile.chargeKeys.joined(separator: "+"), "profile:recognizedFormat", "physicalEffects:unverified"]
+   var values = ["chargeControl:" + profile.chargeKeys.joined(separator: "+"), "profile:recognizedFormat", "physicalEffects:unverified", Self.handoffCapability]
    if let key = profile.dischargeKey { values.append("forceDischarge:" + key) }
    if !authorized() { values.append("writesRequirePrivilegedHelper") }
    return values
