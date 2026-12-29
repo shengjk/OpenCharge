@@ -30,6 +30,7 @@ import ChargeHardware
   quitFinalizationChecks()
   try chargeLimitCommitChecks()
   try targetDischargeChecks()
+  try targetDischargeCommandChecks()
   try await automationModeChecks()
   energyQuitChecks()
   try lowChargeLimitNoticeChecks()

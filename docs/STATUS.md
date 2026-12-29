@@ -1,4 +1,4 @@
-# Status — 0.3.86 and development source
+# Status — 0.3.106 and development source
 
 This is a development release. Implemented policy, OS integration and physical hardware validation are separate milestones.
 
@@ -9,6 +9,7 @@ This is a development release. Implemented policy, OS integration and physical h
 | Administrator restriction | Scoped charge-setting UI/binding and right-click guards; read-only preference, observation, isolated tests | Managed-profile deployment and broader enterprise/session environments |
 | Setup wizard | First-run/upgrade presentation, four questions, preview, guarded apply and optional duplicate-aware calibration schedules; named tasks/history | English preview/cancel flow observed; preset application, Chinese live layout, actual helper registration and physical charge/calibration effects remain unverified |
 | Settings reset | Confirmed, scoped reset of configuration and app-owned UI/update preferences; owned-session cleanup, failure retry and retained observation history | Actual administrator/device recovery and live native interaction remain unverified |
+| Target discharge | Dashboard smoke tests drive the GUI action and policy through the app command boundary with an injected transport. An 80% sample followed by simulated input cutoff and 79% requests inhibition, then holds when AC returns. A rejected hold requests restoration and persists monitoring mode. | Physical target crossing and independent confirmation of adapter input recovery are outstanding. |
 | Charge policies | Limits, Sailing, thermal windows, Top Up, discharge, calibration checkpoints; actual GUI above-target inhibition and sustained discharge observed on one M1 host | Natural target crossing, application stop/resume cycle, successful discharge target completion, calibration and interrupted recovery |
 | Ordinary key profiles | Generic profiles plus development platform-specific Apple silicon CH0C/CHTE selection, allowance, inhibition, discharge, retained inhibition and owned recovery | Physical model/OS validation, quit/sleep/boot behavior and additional adapter families |
 | Quit lifecycle | Deferred cleanup, stable OS power-source checks after owned discharge, cancellation, and development ordinary prepare/confirm with recoverable service-exit retention | Physical adapter/display transitions, logout/shutdown, user switching and forced process termination |

@@ -85,3 +85,61 @@ import ChargeHardware
  model.config.hardwareEnabled = false
  print("PASS target discharge card: fresh adapter/percentage, range/reserve/lock/calibration/automatic mode guards, save failure, shared target, stale-state cleanup, target completion, Sailing hold/recharge/restart, stop-to-pause and nonmutating mount; isolated configuration and injected refresh, no real helper actions")
 }
+
+// Drive the ordinary app command boundary without opening a helper connection.
+@MainActor func targetDischargeCommandChecks() throws {
+ let original = try Configuration.load()
+ let suite = "org.opencharge.target.commands." + UUID().uuidString
+ let defaults = UserDefaults(suiteName: suite)!
+ defer { try? original.save(); defaults.removePersistentDomain(forName: suite) }
+
+ for rejectHold in [false, true] {
+  var fixture = Configuration()
+  fixture.hardwareEnabled = false
+  fixture.systemActionsEnabled = false
+  fixture.policy.stopInSleep = false
+  fixture.policy.automaticDischarge = false
+  fixture.historyEnabled = false
+  fixture.notifications = false
+  try fixture.save()
+  let model = ChargeModel(automaticRead: nil, dashboardDefaults: defaults, observeLid: false,
+   readBattery: { BatteryReading(percent: 80, connected: true, charging: false, physicalAdapterConnected: true) })
+  model.config.hardwareEnabled = true
+  precondition(model.startTargetDischargeFromGUI(79, refresh: {}))
+  var commands: [String] = []
+  var idle: [Bool] = []
+  func drive(_ percent: Double, cutoff: Bool) {
+   model.evaluatePolicy(ChargeSample(percent: percent, temperature: 29, connected: !cutoff,
+    physicalAdapterConnected: !cutoff, ownAdapterInhibited: cutoff))
+   let plan = SleepProtectionPlan.evaluate(controlEnabled: true, connected: !cutoff,
+    physicalAdapterConnected: !cutoff, action: model.decision.action, percent: percent,
+    target: model.decision.effectiveLimit, calibrating: false, idleUntilTarget: true,
+    systemUntilTarget: false, allowDisplaySleep: true, lidClosed: false, ownAdapterInhibited: cutoff)
+   model.applyHardwareDecision(plan, request: { command in
+    commands.append(command)
+    if rejectHold && command == "inhibitCharge" { throw HelperError.unavailable }
+    return "fixture"
+   }, setIdleSleep: { idle.append($0) })
+  }
+  drive(80, cutoff: false)
+  drive(80, cutoff: true)
+  precondition(model.config.policy.mode == .discharge && model.needsDischargeExitWait)
+  drive(79, cutoff: true)
+  let saved = try Configuration.load()
+  precondition(saved.policy.mode == .automatic && saved.policy.limit == 79)
+  precondition(saved.hardwareEnabled == !rejectHold && model.config.hardwareEnabled == !rejectHold)
+  let expected = ["sleepPolicyOff", "forceDischarge", "sleepPolicyOff", "forceDischarge",
+                  "sleepPolicyOff", "inhibitCharge"]
+  precondition(commands == expected + (rejectHold ? ["restore"] : []), "Unexpected helper sequence: \(commands)")
+  precondition(idle.last == false)
+  if rejectHold {
+   drive(80, cutoff: false)
+   precondition(commands.last == "restore" && commands.count == expected.count + 1)
+  } else {
+   drive(79, cutoff: false)
+   precondition(Array(commands.suffix(2)) == ["sleepPolicyOff", "inhibitCharge"])
+  }
+  model.config.hardwareEnabled = false
+ }
+ print("PASS GUI 80 -> 79 target: input cutoff, target hold, AC return, rejected hold restoration and persisted monitor mode; injected transport only")
+}
