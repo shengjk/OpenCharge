@@ -692,3 +692,8 @@ Production scheduler coverage also exercises discharge tasks whose target is alr
 The tri-state CLI command has injected callback checks for local status, strict argument admission before any helper call, all nine fixed mode/source commands, source-specific and mixed readbacks, unknown or malformed receipts and helper failure propagation. The executable CLI suite covers malformed commands against an isolated configuration without sending valid power-mode writes. These tests do not verify live system switching.
 
 Power average fixtures exercise query-time seeding, repeated values, previous plateau-end selection, the final-record append, singleton/empty observations and the resulting runtime and average-line date range. Raw intervals and time coverage keep their independent regressions; fixtures do not access hardware.
+
+
+## Menu bar and Dock visibility
+
+Run `bash Scripts/test-dashboard.sh --status-visibility` in an active macOS desktop session. This opt-in process uses a temporary data directory, isolated preferences and injected battery readings. It opens its own real status item, checks the app activation policy when exchanging the two entry points, opens and edits the standalone panel, and exercises reset. The ordinary dashboard suite covers preference reload, legacy values, managed settings and recovery from a configuration with both icons hidden.

@@ -29,6 +29,17 @@ private final class ResetManagedDefaults: UserDefaults {
   defaults.removePersistentDomain(forName:suite); defaults.forced = []
   var c = Configuration(); c.historyEnabled = false; try c.save()
  }
+ // A managed, hidden Dock must keep its menu entry even after a reset.
+ defaults.set(false, forKey: "showDockIcon")
+ defaults.forced = ["showDockIcon"]
+ let visibilityPreferences = MenuBarActionPreferences(defaults: defaults)
+ visibilityPreferences.setMenuBarVisible(false)
+ precondition(visibilityPreferences.visibility.menuBar && !visibilityPreferences.visibility.dock)
+ precondition(defaults.object(forKey: "showMenuBarIcon") == nil)
+ AppPreferenceReset.removeOverrides(from: defaults)
+ visibilityPreferences.reloadAfterReset()
+ precondition(visibilityPreferences.visibility.menuBar && !visibilityPreferences.visibility.dock)
+ try clean()
  func model() -> ChargeModel {
   ChargeModel(automaticRead: nil, dashboardDefaults:defaults,observeLid:false,screenLockRequest:{preconditionFailure("no lock")},readBattery:{BatteryReading(percent:90,connected:true,charging:false)})
  }

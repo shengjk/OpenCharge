@@ -23,8 +23,6 @@ final class OpenChargeDelegate: NSObject, NSApplicationDelegate {
  var quitFlow: QuitFlow?
  func applicationDidFinishLaunching(_ notification: Notification) {
   let model = OpenChargeRuntime.model; self.model = model
-  let showDock = UserDefaults.standard.object(forKey: "showDockIcon") as? Bool ?? true
-  NSApp.setActivationPolicy(showDock ? .regular : .accessory)
   menuBar = MenuBarController(model: model)
   model.updates.maintenanceBusy = { [weak model] in model?.helperService.busy ?? true }
   model.handleInterruptedCalibrationOnLaunch()

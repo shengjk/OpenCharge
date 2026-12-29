@@ -13,7 +13,6 @@ struct SettingsView: View {
  @AppStorage("menuDisplay") private var menuDisplay = "status"
  @AppStorage("menuIconStyle") private var menuIconStyle = MenuIconStyle.status
  @AppStorage("menuTintLowPower") private var menuTintLowPower = false
- @AppStorage("showDockIcon") private var showDockIcon = true
  @StateObject private var loginStartup = LoginStartup()
  var body: some View {
   ChargeSettingsLockNotice(model: m)
@@ -66,7 +65,6 @@ struct SettingsView: View {
    Toggle(NSLocalizedString("低电量模式时图标显示黄色", comment: ""), isOn: $menuTintLowPower)
     .disabled(menuDisplay == "percentage" || menuDisplay == "hardware")
    Text(NSLocalizedString("电池图形按 macOS 电量填充；接电状态来自实际读数。染色只跟随系统低电量模式，不会更改电源设置。", comment: "")).font(.caption).presentationSecondary()
-   Toggle(NSLocalizedString("显示 Dock 图标", comment: ""), isOn: $showDockIcon).onChange(of: showDockIcon) { value in NSApp.setActivationPolicy(value ? .regular : .accessory) }
   }
   PopoverSettingsView(preferences: m.popoverPreferences, preview: { m.openPopoverPreview() }, openEditor: { m.openStatusPopoverEditor?() })
   DashboardSettingsView(preferences: m.dashboardPreferences)
@@ -107,10 +105,16 @@ struct SettingsView: View {
 struct MenuBarActionSettingsView: View {
  @ObservedObject var preferences: MenuBarActionPreferences
  var body: some View {
+  Toggle(NSLocalizedString("显示菜单栏图标", comment: ""), isOn: Binding(
+   get: { preferences.visibility.menuBar }, set: preferences.setMenuBarVisible))
+  Toggle(NSLocalizedString("显示 Dock 图标", comment: ""), isOn: Binding(
+   get: { preferences.visibility.dock }, set: preferences.setDockVisible))
+  Text(NSLocalizedString("隐藏最后一个图标时会自动显示另一个。菜单栏图标隐藏时，按 ⌘3 打开独立弹窗，按 ⌘4 编辑组件。", comment: ""))
+   .font(.caption).presentationSecondary()
   Picker(NSLocalizedString("菜单栏右键", comment: ""), selection: $preferences.rightClick) {
    ForEach(MenuBarRightClickAction.allCases) { Text($0.title).tag($0) }
   }
-  Text(NSLocalizedString("左键与 ⌘3 始终切换弹窗。充电切换会将日常上限设为当前电量或 100%；低电量模式需要上方系统模式许可与服务支持。", comment: "")).font(.caption).presentationSecondary()
+  Text(NSLocalizedString("显示菜单栏图标时，左键与 ⌘3 可切换弹窗。充电切换会将日常上限设为当前电量或 100%；低电量模式需要上方系统模式许可与服务支持。", comment: "")).font(.caption).presentationSecondary()
  }
 }
 

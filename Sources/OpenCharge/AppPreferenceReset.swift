@@ -3,7 +3,7 @@ import AppKit
 
 /// Explicit application-owned preferences only. OS, managed and unknown keys are retained.
 enum AppPreferenceReset {
- static let keys = ["appearance", "menuDisplay", "menuIconStyle", "menuTintLowPower", "showDockIcon",
+ static let keys = ["appearance", "menuDisplay", "menuIconStyle", "menuTintLowPower", "showDockIcon", "showMenuBarIcon",
   "dashboardPowerMode", "dashboardPowerPeriod", "energySensitivity", "dashboardShowOnStartup", "dashboardBackgroundUpdates", "dashboardLayout",
   "popoverCompactLowPower", "popoverAnimationsEnabled", "popoverShowPercentage", "popoverLayout", "menuRightClickAction",
   "updatesAutomatic", "updatesAutomaticDownloads", "updatesPreviews", "updatesLastAttempt", SetupWizardPresentation.key, LowChargeLimitNotice.key]

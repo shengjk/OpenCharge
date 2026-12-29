@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.101
+
+- Show or hide the menu bar item independently of its display style. Hiding the last visible icon restores the other one. When the menu bar item is hidden, Command-3 and Command-4 open the standalone panel and its editor.
+
 ## 0.3.100
 
 - Fix a quit-window crash while waiting for power recovery after active discharge. Long recovery messages scroll while the action buttons stay visible.

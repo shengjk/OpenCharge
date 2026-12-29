@@ -18,6 +18,10 @@ import ChargeHardware
   self.model = model
   item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   super.init()
+  model.menuBarActions.$visibility.removeDuplicates().sink { [weak self] visibility in
+   self?.applyVisibility(visibility)
+   self?.updateLabel()
+  }.store(in: &subscriptions)
   popover.behavior = .transient
   popover.delegate = self
   popover.contentViewController = NSHostingController(rootView: MenuView(consumer: .statusItem, dismiss: { [weak self] in self?.close() }).environmentObject(model))
@@ -44,7 +48,23 @@ import ChargeHardware
   updateLabel()
  }
 
+ var isStatusItemVisible: Bool { item.isVisible }
+
+ private func applyVisibility(_ visibility: AppIconVisibility) {
+  // Establish the replacement entry point before removing the other one.
+  if visibility.menuBar { item.isVisible = true }
+  let policy: NSApplication.ActivationPolicy = visibility.dock ? .regular : .accessory
+  if NSApp.activationPolicy() != policy { NSApp.setActivationPolicy(policy) }
+  guard !visibility.menuBar, NSApp.activationPolicy() == .regular else {
+   item.isVisible = true
+   return
+  }
+  close()
+  item.isVisible = false
+ }
+
  private func updateLabel() {
+  guard item.isVisible else { return }
   guard let button = item.button else { return }
   let display = UserDefaults.standard.string(forKey: "menuDisplay") ?? "status"
   let defaults = UserDefaults.standard
@@ -66,6 +86,7 @@ import ChargeHardware
  }
 
  @objc func togglePopover(_ sender: Any? = nil) {
+  guard isStatusItemVisible else { model.openPopoverPreview(); return }
   if popover.isShown { popover.performClose(sender); return }
   showPopover()
  }
@@ -80,12 +101,17 @@ import ChargeHardware
    toggleLowPower: { self.model.toggleLowPowerFromMenu() })
  }
  func openEditor() {
+  guard isStatusItemVisible else {
+   model.openPopoverPreview()
+   model.popoverPreferences.setEditing(true, consumer: .preview)
+   return
+  }
   model.popoverPreferences.setEditing(true, consumer: .statusItem)
   if popover.isShown { popover.contentViewController?.view.window?.makeKey(); return }
   showPopover()
  }
  private func showPopover() {
-  guard let button = item.button else { return }
+  guard item.isVisible, let button = item.button else { return }
   NSApp.activate(ignoringOtherApps: true)
   popover.animates = model.popoverPreferences.animationsEnabled && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
   popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)

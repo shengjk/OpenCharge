@@ -4,6 +4,10 @@ import ChargeHardware
 
 @main struct DashboardSmoke {
  @MainActor static func main() async throws {
+  if CommandLine.arguments.contains("--status-visibility") {
+   nativeStatusVisibilityChecks()
+   return
+  }
   selectableTextChecks()
   graphQueryChecks()
   trendPlotChecks()

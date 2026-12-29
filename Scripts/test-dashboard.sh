@@ -12,4 +12,8 @@ swiftc -target "$(uname -m)-apple-macosx13.0" -parse-as-library -DOPENCHARGE_DAS
  .build/release/ChargeCore.build/*.o .build/release/ChargeHardware.build/*.o .build/release/ApplePowerConstants.build/*.o \
  -Xlinker -weak_framework -Xlinker Accessibility -o .build/dashboard-validation/check
 FIXTURE_DIR="$(mktemp -d "$PROJECT_DIR/.build/dashboard-validation/fixture.XXXXXX")"
-OPENCHARGE_DATA_DIR="$FIXTURE_DIR" .build/dashboard-validation/check
+if [[ "${1:-}" == "--status-visibility" ]]; then
+ OPENCHARGE_DATA_DIR="$FIXTURE_DIR" CFFIXED_USER_HOME="$FIXTURE_DIR" .build/dashboard-validation/check --status-visibility
+else
+ OPENCHARGE_DATA_DIR="$FIXTURE_DIR" .build/dashboard-validation/check
+fi
