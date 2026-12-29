@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.107
+
+- Reject a charge command if a changed hardware profile leaves previously controlled keys outside the write plan. This prevents reporting a successful discharge stop when the original input control is missing. Recovery records remain available for retry.
+- Update the installed helper to receive this fix. Simulated tests cover missing keys and fallback selection. Physical target crossing remains unverified.
+
 ## 0.3.106
 
 - Clear cached adapter identity, rating, measured input and input source from the dashboard when the connection drops. Hide the serial number control until the adapter reconnects. System load and historical averages remain visible.

@@ -154,6 +154,12 @@ public final class SMCChargeController {
         if action == .forceDischarge, let key = profile.dischargeKey {
             plan.append((key, [key == "CHIE" ? 8 : 1]))
         }
+        // A transiently absent key can select a different profile. Acknowledge
+        // a handoff only when the plan still covers every key we own.
+        let plannedKeys = Set(plan.map { $0.0 })
+        guard ownedWrites.keys.allSatisfy({ plannedKeys.contains($0) }) else {
+            throw HardwareError.unavailable("Charge profile changed; restore the existing session first")
+        }
         let original = try plan.map { operation -> (String, [UInt8]) in
             let key = operation.0, current = try readKey(key)
             let allowed = allowedStates(key)

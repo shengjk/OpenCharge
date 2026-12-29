@@ -46,6 +46,9 @@ private final class RecoveryBackend {
   preconditionFailure("child did not reach crash boundary")
  }
  static func main() throws {
+  if CommandLine.arguments.count == 1 {
+   try targetHandoffChecks()
+  }
   if CommandLine.arguments.dropFirst().first == "--boot-identity" {
    let identity = try ChargeRecoveryFileStore.bootSession(); precondition(UUID(uuidString: identity) != nil)
    print("PASS current boot identity readable; identifier omitted"); return
@@ -158,5 +161,40 @@ private final class RecoveryBackend {
   precondition(Darwin.link(file.path, link.path) == 0)
   rejects { _ = try files.load() }; scenarios += 1
   print("PASS charge recovery: \(scenarios) scenarios including 24 terminated subprocesses; fake registers only")
+ }
+}
+
+extension ChargeRecoveryTests {
+ static func targetHandoffChecks() throws {
+  for platform in [SMCChargePlatform.generic, .appleSilicon] {
+   for action in [HardwareAction.inhibitCharge, .allowCharge, .retainInhibit, .forceDischarge] {
+    let store = MemoryRecovery()
+    let initial: [String: [UInt8]] = ["CHTE": [0,0,0,0], "CHIE": [0]]
+    let backend = RecoveryBackend(initial)
+    let client = SMCChargeController(batteryPresent: true, platform: platform,
+     read: { backend.values[$0] }, write: { backend.writes.append($0); backend.values[$0] = $1 },
+     authorized: { true }, recoveryStore: store, bootSession: boot)
+    try client.apply(.forceDischarge)
+    precondition(backend.values["CHIE"] == [8])
+    let journal = store.data
+    backend.values["CHIE"] = nil
+    if platform == .generic { backend.values["CH0J"] = [0] }
+    backend.writes.removeAll()
+    do {
+     try client.apply(action)
+     print("FAIL: acknowledged \(action) after losing the owned input key on \(platform)")
+     exit(1)
+    } catch HardwareError.unavailable { }
+      catch HardwareError.unsupported { precondition(action == .forceDischarge && platform == .appleSilicon) }
+    precondition(backend.writes.isEmpty && store.data == journal && journal != nil)
+    rejects { try client.apply(.restore) }
+    precondition(store.data != nil)
+    backend.values["CHIE"] = [8]
+    let restarted = backend.controller(store, boot: boot)
+    try restarted.apply(.restore)
+    precondition(backend.values["CHIE"] == [0] && backend.values["CHTE"] == initial["CHTE"] && store.data == nil)
+   }
+  }
+  print("PASS lost discharge key and fallback substitution: no false success, durable recovery after restart")
  }
 }
