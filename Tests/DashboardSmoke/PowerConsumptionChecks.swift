@@ -9,6 +9,33 @@ import ChargeHardware
  }
  let reading = BatteryReading(date: end, percent: 40, voltageMV: 12_000, connected: true, charging: true,
   systemPowerW: 10, remainingCapacityMAH: 2000, designVoltageMV: 10_000)
+ var supply = reading
+ supply.adapterVoltageMV = 20000
+ supply.adapterCurrentMA = 3000
+ supply.adapterWatts = 60
+ supply.adapterPowerW = 1.8
+ let contract = AdapterOutputSummary(supply)
+ precondition(contract.voltage == "20 V" && contract.currentLimit == "3 A" && contract.inputShare == "3%")
+ supply.adapterCurrentMA = 2250
+ supply.adapterVoltageMV = 9050
+ supply.adapterPowerW = 63
+ let fractional = AdapterOutputSummary(supply)
+ precondition(fractional.voltage == "9.05 V" && fractional.currentLimit == "2.25 A" && fractional.inputShare == "105%")
+ supply.connected = false
+ let detached = AdapterOutputSummary(supply)
+ precondition(detached.voltage == "—" && detached.currentLimit == "—" && detached.inputShare == "—")
+ supply.connected = true
+ supply.adapterWatts = 0
+ supply.adapterVoltageMV = .infinity
+ supply.adapterCurrentMA = -5
+ let invalid = AdapterOutputSummary(supply)
+ precondition(invalid.voltage == "—" && invalid.currentLimit == "—" && invalid.inputShare == "—")
+ supply.adapterWatts = 60
+ supply.adapterPowerW = nil
+ precondition(AdapterOutputSummary(supply).inputShare == "—")
+ supply.adapterPowerW = 0
+ precondition(AdapterOutputSummary(supply).inputShare == "0%")
+ print("PASS adapter electrical limits and measured input share, including missing data and detached sources")
  let history = [point(-30, 15), point(-360, 5), point(-150, 20), point(-60, 60), point(-60, nil), point(1, 100)]
  let data = PowerConsumptionSnapshot(reading: reading, history: history, minutes: 5, end: end)
  precondition(data.intervals.map(\.watts) == [5, 20, 15])

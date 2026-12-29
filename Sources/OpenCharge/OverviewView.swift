@@ -54,6 +54,12 @@ struct OverviewView: View {
    Text(d.reading?.adapterManufacturer ?? NSLocalizedString("制造商不可用", comment: "")).font(.caption).presentationSecondary()
    ComponentSerialRow(component: .adapter, sampleDate: d.reading?.date, focused: d.focused)
    HStack { Metric(label: NSLocalizedString("适配器额定", comment: ""), value: d.reading?.adapterWatts.map { String(format: "%.0f W", $0) } ?? "—", icon: "powerplug"); Metric(label: NSLocalizedString("实际电源输入", comment: ""), value: d.reading?.adapterPowerW.map { String(format: "%.1f W", $0) } ?? "—", icon: "bolt"); Metric(label: NSLocalizedString("系统负载", comment: ""), value: d.reading?.systemPowerW.map { String(format: "%.1f W", $0) } ?? "—", icon: "laptopcomputer") }
+   let output = AdapterOutputSummary(d.reading)
+   HStack {
+    Metric(label: NSLocalizedString("适配器电压", comment: ""), value: output.voltage, icon: "bolt.circle")
+    Metric(label: NSLocalizedString("适配器电流上限", comment: ""), value: output.currentLimit, icon: "gauge")
+    Metric(label: NSLocalizedString("输入占额定功率", comment: ""), value: output.inputShare, icon: "percent")
+   }
    if let source = d.reading?.adapterPowerSource {
     Text(String.localizedStringWithFormat(NSLocalizedString("输入功率来源：%@", comment: ""), source.displayName)).font(.caption).presentationSecondary().fixedSize(horizontal: false, vertical: true)
    }

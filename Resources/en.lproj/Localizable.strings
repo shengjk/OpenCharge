@@ -815,3 +815,6 @@
 "显示序列号" = "Show serial number";
 "隐藏序列号" = "Hide serial number";
 "设备未提供可用的序列号" = "Serial number unavailable";
+"适配器电压" = "Adapter voltage";
+"适配器电流上限" = "Adapter current limit";
+"输入占额定功率" = "Input as % of rating";

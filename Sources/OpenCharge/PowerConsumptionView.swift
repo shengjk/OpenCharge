@@ -2,6 +2,30 @@ import SwiftUI
 import ChargeCore
 import ChargeHardware
 
+/// AdapterDetails describes the available output profile. Input power is sampled separately.
+struct AdapterOutputSummary {
+ let voltage: String
+ let currentLimit: String
+ let inputShare: String
+
+ init(_ reading: BatteryReading?) {
+  let adapter = reading?.connected == true && reading?.physicalAdapterConnected != false ? reading : nil
+  func milliUnits(_ raw: Double?, unit: String) -> String {
+   guard let raw, raw.isFinite, raw > 0, raw <= 100_000 else { return "—" }
+   return String(format: "%.6g", raw / 1000) + " " + unit
+  }
+  voltage = milliUnits(adapter?.adapterVoltageMV, unit: "V")
+  currentLimit = milliUnits(adapter?.adapterCurrentMA, unit: "A")
+  guard let input = adapter?.adapterPowerW, input.isFinite, input >= 0,
+        let rating = adapter?.adapterWatts, rating.isFinite, rating > 0,
+        (input / rating).isFinite else {
+   inputShare = "—"
+   return
+  }
+  inputShare = String(format: "%.0f%%", input / rating * 100)
+ }
+}
+
 struct PowerConsumptionSnapshot {
  struct SampleAverage {
   let watts: Double

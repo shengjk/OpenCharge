@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.104
+
+- Show the reported adapter voltage, current limit and measured input as a share of the adapter rating in the dashboard. Missing readings display a dash. Values above 100% remain visible.
+
 ## 0.3.103
 
 - Display at most 60 minutes when the full-charge hold starts or resumes during calibration. The transition to the daily charge limit still occurs after the one-hour guard expires.
