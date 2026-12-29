@@ -8,8 +8,8 @@ struct AdapterMenuView: View {
  var body: some View {
   let output = AdapterOutputSummary(reading)
   VStack(alignment: .leading, spacing: 4) {
-   Text(verbatim: output.name).lineLimit(2).truncationMode(.middle)
-   Text(verbatim: output.manufacturer).lineLimit(1).presentationSecondary()
+   Text(verbatim: output.name ?? "—").lineLimit(2).truncationMode(.middle)
+   Text(verbatim: output.manufacturer ?? "—").lineLimit(1).presentationSecondary()
    row(NSLocalizedString("适配器额定", comment: ""), output.rating)
    row(NSLocalizedString("实际电源输入", comment: ""), output.input)
    row(NSLocalizedString("适配器电压", comment: ""), output.voltage)

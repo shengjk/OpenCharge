@@ -16,13 +16,16 @@ import ChargeHardware
  supply.adapterPowerW = 1.8
  supply.adapterName = "USB-C"
  supply.adapterManufacturer = "Example"
+ precondition(!AdapterOutputSummary(nil).available)
  let contract = AdapterOutputSummary(supply)
+ precondition(contract.available)
  precondition(contract.voltage == "20 V" && contract.currentLimit == "3 A" && contract.inputShare == "3%")
  precondition(contract.name == "USB-C" && contract.manufacturer == "Example")
  precondition(contract.rating == "60 W" && contract.input == "1.8 W")
  supply.physicalAdapterConnected = false
  let absent = AdapterOutputSummary(supply)
- precondition(absent.name == "—" && absent.manufacturer == "—" && absent.rating == "—" && absent.input == "—")
+ precondition(!absent.available && absent.inputShare == "—")
+ precondition(absent.name == nil && absent.manufacturer == nil && absent.rating == "—" && absent.input == "—")
  supply.physicalAdapterConnected = true
  supply.adapterCurrentMA = 2250
  supply.adapterVoltageMV = 9050
@@ -31,6 +34,7 @@ import ChargeHardware
  precondition(fractional.voltage == "9.05 V" && fractional.currentLimit == "2.25 A" && fractional.inputShare == "105%")
  supply.connected = false
  let detached = AdapterOutputSummary(supply)
+ precondition(!detached.available && detached.name == nil && detached.input == "—")
  precondition(detached.voltage == "—" && detached.currentLimit == "—" && detached.inputShare == "—")
  supply.connected = true
  supply.adapterWatts = 0

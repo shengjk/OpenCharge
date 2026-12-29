@@ -4,8 +4,9 @@ import ChargeHardware
 
 /// AdapterDetails describes the available output profile. Input power is sampled separately.
 struct AdapterOutputSummary {
- let name: String
- let manufacturer: String
+ let available: Bool
+ let name: String?
+ let manufacturer: String?
  let rating: String
  let input: String
  let voltage: String
@@ -14,8 +15,9 @@ struct AdapterOutputSummary {
 
  init(_ reading: BatteryReading?) {
   let adapter = reading?.connected == true && reading?.physicalAdapterConnected != false ? reading : nil
-  name = adapter?.adapterName ?? "—"
-  manufacturer = adapter?.adapterManufacturer ?? "—"
+  available = adapter != nil
+  name = adapter?.adapterName
+  manufacturer = adapter?.adapterManufacturer
   if let watts = adapter?.adapterWatts, watts.isFinite, watts > 0 {
    rating = String(format: "%.0f W", watts)
   } else {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.106
+
+- Clear cached adapter identity, rating, measured input and input source from the dashboard when the connection drops. Hide the serial number control until the adapter reconnects. System load and historical averages remain visible.
+
 ## 0.3.105
 
 - Add an optional Adapter and Power Use widget to the menu bar and its preview. Existing layouts retain their order. Disconnected supplies show dashes to prevent stale readings.
