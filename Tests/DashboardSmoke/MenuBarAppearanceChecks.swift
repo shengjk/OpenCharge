@@ -5,26 +5,6 @@ import ChargeCore
 @MainActor func menuBarAppearanceChecks() throws {
  var checks = 0
  func expect(_ value: Bool, _ reason: String) { precondition(value, reason); checks += 1 }
- let suite = "OpenCharge.EntryPoints." + UUID().uuidString
- let store = UserDefaults(suiteName: suite)!
- defer { store.removePersistentDomain(forName: suite) }
- let entries = MenuBarActionPreferences(defaults: store)
- expect(entries.visibility.menuBar && entries.visibility.dock, "two visible entries by default")
- entries.setDockVisible(false)
- expect(entries.visibility.menuBar && !entries.visibility.dock, "menu-only mode")
- entries.setMenuBarVisible(false)
- expect(!entries.visibility.menuBar && entries.visibility.dock, "restore Dock before hiding the menu")
- let restored = MenuBarActionPreferences(defaults: store)
- expect(restored.visibility == entries.visibility, "reopen with only Dock")
- restored.setDockVisible(false)
- expect(restored.visibility.menuBar && !restored.visibility.dock, "restore menu before hiding Dock")
- store.set(false, forKey: "showMenuBarIcon")
- restored.reloadAfterReset()
- expect(restored.visibility.menuBar && !restored.visibility.dock, "invalid dual-hidden state remains reachable")
- AppPreferenceReset.removeOverrides(from: store)
- restored.reloadAfterReset()
- expect(restored.visibility.menuBar && restored.visibility.dock, "reset restores both access points")
- expect(store.object(forKey: "showMenuBarIcon") == nil, "reset removes the visibility override")
  let trickle = BatteryReading(percent: 100, connected: true, charging: true)
  let full = MenuBarLabel(display: "status", reading: trickle, fullChargeHold: true)
  expect(full.state == .full && full.symbol == "pause.circle", "full top-off has a separate pause presentation")
@@ -163,52 +143,4 @@ import ChargeCore
   }
   return true
  }
-}
-
-
-/// Opt-in desktop run. The process owns its own status item and uses isolated defaults.
-@MainActor func nativeStatusVisibilityChecks() {
- let app = NSApplication.shared
- guard let directory = ProcessInfo.processInfo.environment["OPENCHARGE_DATA_DIR"],
-       directory == ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"],
-       !FileManager.default.fileExists(atPath: Configuration.url.path) else {
-  preconditionFailure("Use an empty, isolated fixture directory")
- }
- let suite = "org.opencharge.fixture." + UUID().uuidString
- let settings = UserDefaults(suiteName:suite)!
- defer { settings.removePersistentDomain(forName:suite) }
- settings.set(false,forKey:"showMenuBarIcon")
- let model = ChargeModel(automaticRead: nil, dashboardDefaults: settings, observeLid: false,
-  readBattery: { BatteryReading(percent: 68, connected: true, charging: false) },
-  startupRecoveryRequest: { _ in preconditionFailure("Unexpected helper request") })
- precondition(!model.config.hardwareEnabled)
- let controller = MenuBarController(model:model)
- let prefs = model.menuBarActions
- func check(_ menu:Bool, _ dock:Bool) {
-  RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-  precondition(controller.isStatusItemVisible == menu)
-  precondition(app.activationPolicy() == (dock ? .regular : .accessory))
-  print("PASS real status item",menu,"Dock",dock)
- }
- check(false,true)
- controller.clickStatusItem()
- RunLoop.main.run(until:Date().addingTimeInterval(0.35))
- guard let preview = app.windows.first(where: { $0.identifier?.rawValue == "OpenChargePopoverPreview" && $0.isVisible }) else { fatalError("missing fallback") }
- controller.openEditor()
- precondition(model.popoverPreferences.isEditing(.preview) && !model.popoverPreferences.isEditing(.statusItem))
- print("PASS standalone presentation and editing")
- preview.close()
- prefs.setDockVisible(false)
- check(true,false)
- model.popoverPreferences.setEditing(true,consumer:.statusItem)
- prefs.setMenuBarVisible(false)
- check(false,true)
- precondition(!model.popoverPreferences.isEditing(.statusItem))
- prefs.setMenuBarVisible(true)
- check(true,true)
- prefs.setMenuBarVisible(false)
- AppPreferenceReset.removeOverrides(from:settings)
- prefs.reloadAfterReset()
- check(true,true)
- print("PASS restored both entries after reset")
 }

@@ -1,6 +1,5 @@
 import Foundation
 import ChargeCore
-import ChargeHardware
 import Combine
 import ServiceManagement
 import Security
@@ -12,13 +11,25 @@ enum DischargeProtectionStatus: Equatable {
   do {
    let fields = try request("capabilities").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
    if fields.contains("chargeRecovery:pending") { return .recovering }
+   // Keep registration preflight independent of hardware code. The dashboard
+   // integration test supplies the marker from the production controller.
    let profiles = fields.filter { $0.hasPrefix("chargeControl:") }
    let discharge = fields.filter { $0.hasPrefix("forceDischarge:") }
-   guard profiles.count == 1, profiles[0] != "chargeControl:unavailable", profiles[0] != "chargeControl:",
-         fields.filter({ $0.hasPrefix("profile:") }) == ["profile:recognizedFormat"],
-         discharge.count == 1, discharge[0] != "forceDischarge:unavailable", discharge[0] != "forceDischarge:" else { return .unsupported }
+   guard profiles.count == 1, discharge.count == 1,
+         fields.filter({ $0.hasPrefix("profile:") }) == ["profile:recognizedFormat"] else { return .unsupported }
+   switch (profiles[0], discharge[0]) {
+   case ("chargeControl:CHTE", "forceDischarge:CHIE"),
+        ("chargeControl:CHTE", "forceDischarge:CH0J"),
+        ("chargeControl:CHTE", "forceDischarge:CH0I"),
+        ("chargeControl:CH0B+CH0C", "forceDischarge:CHIE"),
+        ("chargeControl:CH0C", "forceDischarge:CH0I"),
+        ("chargeControl:CH0B+CH0C", "forceDischarge:CH0J"),
+        ("chargeControl:CH0B+CH0C", "forceDischarge:CH0I"):
+    break
+   default: return .unsupported
+   }
    guard fields.filter({ $0.hasPrefix("chargeRecovery:") }) == ["chargeRecovery:ready"],
-         fields.filter({ $0.hasPrefix("chargeHandoff:") }) == [SMCChargeController.handoffCapability] else { return .unconfirmed }
+         fields.filter({ $0.hasPrefix("chargeHandoff:") }) == ["chargeHandoff:ownedKeysV1"] else { return .unconfirmed }
    return .confirmed
   } catch { return .unreachable }
  }

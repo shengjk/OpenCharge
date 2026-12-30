@@ -14,6 +14,20 @@ import Foundation
  @MainActor static func main() async throws {
   let app = URL(fileURLWithPath:CommandLine.arguments[1])
   guard let bundle = Bundle(url:app) else { fatalError("missing app bundle") }
+  let supported = "profile:recognizedFormat, chargeRecovery:ready, chargeHandoff:ownedKeysV1"
+  func inspect(_ keys: String) -> DischargeProtectionStatus {
+   DischargeProtectionStatus.inspect { action in
+    precondition(action == "capabilities")
+    return keys + ", " + supported
+   }
+  }
+  precondition(inspect("chargeControl:CHTE, forceDischarge:CHIE") == .confirmed)
+  precondition(inspect("chargeControl:CH0C, forceDischarge:CH0I") == .confirmed)
+  precondition(inspect("chargeControl:CH0B+CH0C, forceDischarge:CH0J") == .confirmed)
+  precondition(inspect("chargeControl:CH0B+CH0C, forceDischarge:CH0I") == .confirmed)
+  precondition(inspect("chargeControl:CH0C, forceDischarge:CHIE") == .unsupported)
+  precondition(inspect("chargeControl:unknown, forceDischarge:unknown") == .unsupported)
+  print("PASS read-only discharge protection preflight with isolated service registration")
   let production = HelperService(bundle:bundle)
   precondition(!production.registrationAllowed)
   precondition(production.preflightText.contains(production.legacyInstalled ? "开发脚本" : "本地签名"))

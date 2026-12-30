@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.109
+
+- Restore standalone service registration preflight compilation on the macOS 11 deployment target. Verify the discharge handoff marker independently of the hardware module and reject unknown control pairs. Test the parser against the controller's simulated profiles.
+
 ## 0.3.108
 
 - Add a read-only Check Discharge Protection button under Hardware Service. The running helper reports support for the owned-key check. Older helpers including 0.3.107 do not advertise the marker, so their status is unconfirmed.

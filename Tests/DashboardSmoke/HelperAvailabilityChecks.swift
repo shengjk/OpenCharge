@@ -12,6 +12,19 @@ import ChargeHardware
   precondition(commands == ["capabilities"])
   return status
  }
+ // Check the actual controller output, including generic fallback pairs.
+ let modern: [String: [UInt8]] = ["CHTE": [0,0,0,0]]
+ let legacy: [String: [UInt8]] = ["CH0B": [0], "CH0C": [0]]
+ for keys in [modern, legacy] {
+  for adapter in ["CHIE", "CH0J", "CH0I"] {
+   var registers = keys
+   registers[adapter] = [0]
+   let controller = SMCChargeController(batteryPresent: true, read: { registers[$0] },
+    write: { _,_ in preconditionFailure("read-only probe attempted a write") }, authorized: { true })
+   let reply = controller.capabilities().joined(separator: ", ") + ", chargeRecovery:ready"
+   precondition(probe(reply) == .confirmed, "Controller and helper probe disagree: "+reply)
+  }
+ }
  precondition(probe(ready) == .unconfirmed)
  precondition(probe("chargeControl:CHTE, profile:recognizedFormat, chargeRecovery:ready," + marker) == .unsupported)
  precondition(probe(ready + ",chargeControl:unavailable," + marker) == .unsupported)
