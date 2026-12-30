@@ -21,6 +21,44 @@ import ChargeHardware
   guard let fixture = ProcessInfo.processInfo.environment["OPENCHARGE_DATA_DIR"], fixture.contains("/.build/appintents-validation/") else { print("FAIL isolated fixture missing"); exit(1) }
   do {
    var base = Configuration(); try base.save()
+   let target = DischargeToTargetIntent()
+   target.percentage = 70
+   let disabledBytes = try Data(contentsOf: Configuration.url)
+   do { _ = try await target.perform(); preconditionFailure("monitoring enabled discharge") } catch {}
+   let unchanged = try Data(contentsOf: Configuration.url)
+   precondition(unchanged == disabledBytes)
+   var active = base
+   active.hardwareEnabled = true
+   active.policy.departure = Date().addingTimeInterval(3600)
+   active.policy.useHardwarePercent = true
+   try active.save()
+   let activeBytes = try Data(contentsOf: Configuration.url)
+   for sample in [
+    BatteryReading(percent: 80, connected: true, charging: false, physicalAdapterConnected: false, hardwarePercent: 81),
+    BatteryReading(percent: 80, connected: true, charging: false, hardwarePercent: nil),
+    BatteryReading(percent: 80, connected: true, charging: false, hardwarePercent: 70.9)
+   ] {
+    PauseIntentTelemetry.read = { sample }
+    do { _ = try await target.perform(); preconditionFailure("invalid target telemetry accepted") } catch {}
+    let after = try Data(contentsOf: Configuration.url)
+    precondition(after == activeBytes)
+   }
+   PauseIntentTelemetry.read = {
+    try base.save()
+    return BatteryReading(percent: 85, connected: true, charging: false, hardwarePercent: 81)
+   }
+   do { _ = try await target.perform(); preconditionFailure("restored a revoked opt-in during telemetry") } catch {}
+   let revoked = try Configuration.load()
+   precondition(!revoked.hardwareEnabled && revoked.policy.mode == .automatic)
+   try active.save()
+   PauseIntentTelemetry.read = { BatteryReading(percent: 65, connected: true, charging: false, hardwarePercent: 71) }
+   _ = try await target.perform()
+   let applied = try Configuration.load()
+   precondition(applied.policy.limit == 70 && applied.policy.mode == .discharge && applied.hardwareEnabled)
+   precondition(applied.policy.departure == nil && applied.policy.useHardwarePercent == true)
+   print("PASS single-save discharge intent: control opt-in, physical input, hardware level, departure cancellation")
+   try base.save()
+   PauseIntentTelemetry.read = { BatteryReading(percent: 75.6, connected: true, charging: true) }
    let previousProvider = PolicyStateRuntime.provider
    defer { PolicyStateRuntime.provider = previousProvider }
    let originalBytes = try Data(contentsOf: Configuration.url)

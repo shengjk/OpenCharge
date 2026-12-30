@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.111
+
+- Add a parameterized Discharge to a Target action and `chargectl discharge-to 70 --confirm`. The dashboard, Shortcuts and CLI share target validation. Automation rechecks opt-in and policy after reading telemetry before saving the new daily limit and manual mode together.
+
 ## 0.3.110
 
 - Type a whole percentage directly in the manual discharge card or adjust it with the stepper. Preview the selected battery source and remaining percentage points before starting. The app still checks the live reading when starting.

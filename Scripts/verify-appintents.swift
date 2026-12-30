@@ -4,7 +4,7 @@ let directory = app.appendingPathComponent("Contents/Resources/Metadata.appinten
 let data = try Data(contentsOf: directory.appendingPathComponent("extract.actionsdata"))
 let root = try JSONSerialization.jsonObject(with: data) as! [String: Any]
 let actions = root["actions"] as! [String: Any]
-let expected = ["SetChargeLimitIntent", "SetChargeModeIntent", "GetBatteryPercentageIntent", "GetBatteryTemperatureIntent", "GetChargeLimitIntent", "GetChargeStateIntent", "GetPolicyStateIntent", "StartChargingIntent", "StopChargingIntent", "StartDischargeIntent", "StartCalibrationIntent", "SetMagSafeLEDIntent", "EnableLowPowerModeIntent", "DisableLowPowerModeIntent", "EnableHighPowerModeIntent", "DisableHighPowerModeIntent"]
+let expected = ["SetChargeLimitIntent", "SetChargeModeIntent", "GetBatteryPercentageIntent", "GetBatteryTemperatureIntent", "GetChargeLimitIntent", "GetChargeStateIntent", "GetPolicyStateIntent", "StartChargingIntent", "StopChargingIntent", "StartDischargeIntent", "DischargeToTargetIntent", "StartCalibrationIntent", "SetMagSafeLEDIntent", "EnableLowPowerModeIntent", "DisableLowPowerModeIntent", "EnableHighPowerModeIntent", "DisableHighPowerModeIntent"]
 for action in expected {
  guard let value = actions[action] as? [String: Any], value["isDiscoverable"] as? Bool == true else {
   fputs("Missing discoverable App Intent: \(action)\n", stderr); exit(1)
@@ -14,6 +14,9 @@ guard let shortcuts = root["autoShortcuts"] as? [[String: Any]], shortcuts.count
       let provider = root["autoShortcutProviderMangledName"] as? String, !provider.isEmpty,
       let limit = actions["SetChargeLimitIntent"] as? [String: Any],
       let limitParameters = limit["parameters"] as? [[String: Any]], limitParameters.first?["name"] as? String == "percentage",
+      let target = actions["DischargeToTargetIntent"] as? [String: Any],
+      let targetParameters = target["parameters"] as? [[String: Any]], targetParameters.count == 1,
+      targetParameters.first?["name"] as? String == "percentage",
       let mode = actions["SetChargeModeIntent"] as? [String: Any],
       let modeParameters = mode["parameters"] as? [[String: Any]], modeParameters.first?["name"] as? String == "mode",
       let led = actions["SetMagSafeLEDIntent"] as? [String: Any],

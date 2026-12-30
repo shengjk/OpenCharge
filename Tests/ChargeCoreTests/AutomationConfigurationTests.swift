@@ -2,6 +2,34 @@ import XCTest
 @testable import ChargeCore
 
 final class AutomationConfigurationTests: XCTestCase {
+ func testSingleDischargeRequestChecksGuardsBeforeTelemetry() {
+  var config = Configuration()
+  config.hardwareEnabled = true
+  config.policy.reserve = 30
+  func reject(_ target: Double, locked: Bool = false, pending: Bool = false) {
+   var reads = 0
+   do {
+    _ = try config.requestingTargetDischarge(target, calibrationPending: pending, settingsLocked: locked) {
+     reads += 1
+     return (true, 100, nil)
+    }
+    XCTFail("invalid target request accepted")
+   } catch {
+    XCTAssertEqual(reads, 0)
+   }
+  }
+  reject(65, locked: true)
+  reject(65, pending: true)
+  for target in [Double.nan, .infinity, 19, 20, 29, 70.1, 101] { reject(target) }
+  config.policy.automaticDischarge = true
+  reject(70)
+  config.policy.automaticDischarge = false
+  config.policy.mode = .calibration
+  reject(70)
+  config.policy.mode = .automatic
+  config.hardwareEnabled = false
+  reject(70)
+ }
  func testExplicitModeNeverReusesCalibrationCheckpoint() {
   for stage in [CalibrationStage.draining,.holding,.returning] {
    for mode in [ChargeMode.automatic,.paused,.discharge,.topUp,.calibration] {

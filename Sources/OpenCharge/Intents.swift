@@ -107,6 +107,20 @@ struct StartDischargeIntent: AppIntent {
  func perform() async throws -> some IntentResult { var c = try Configuration.load(); c.setAutomationMode(.discharge); try c.save(); return .result() }
 }
 @available(macOS 13.0, *)
+struct DischargeToTargetIntent: AppIntent {
+ static var title: LocalizedStringResource = "OpenCharge 放电至指定电量"
+ static var openAppWhenRun = true
+ @Parameter(title: "目标电量") var percentage: Int
+ func perform() async throws -> some IntentResult {
+  try await MainActor.run {
+   try Configuration.saveTargetDischarge(Double(percentage), settingsLocked: {
+    UserDefaults.standard.bool(forKey: "settingsLock")
+   }, read: { try PauseIntentTelemetry.read().targetDischargeSample })
+  }
+  return .result()
+ }
+}
+@available(macOS 13.0, *)
 struct StartCalibrationIntent: AppIntent {
  static var title: LocalizedStringResource = "OpenCharge 开始校准"
  static var openAppWhenRun = true

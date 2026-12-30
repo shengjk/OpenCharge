@@ -167,6 +167,9 @@ public extension BatteryReading {
   var result = self; result.hardwarePercent = value; result.hardwarePercentageSource = .smc
   return result
  }
+ var targetDischargeSample: (connected: Bool, system: Double, hardware: Double?) {
+  (physicalAdapterConnected ?? connected, percent, hardwarePercent)
+ }
  func controlPercentage(useHardware: Bool) throws -> Double {
   if useHardware { guard let value = hardwarePercent, value.isFinite, (0...100).contains(value) else { throw HardwareError.unavailable("hardware battery percentage") }; return value }
   return percent

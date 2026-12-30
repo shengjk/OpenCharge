@@ -16,6 +16,10 @@ c=json.loads((root/'configuration.json').read_text())
 assert c['policy']['limit']==70 and c['policy']['mode']=='paused'
 assert c['schedules'][0]['repeatRule']=='yearly' and c['schedules'][0]['action']=='lowPowerOn'
 before=(root/'configuration.json').read_bytes()
+for args in (['discharge-to'], ['discharge-to','70'], ['discharge-to','70','--confirm'], ['discharge-to','30.5','--confirm'], ['discharge-to','70','--confirm','extra']):
+ result=subprocess.run([executable]+args,capture_output=True,text=True)
+ assert result.returncode!=0 and (root/'configuration.json').read_bytes()==before
+print("PASS discharge-to requires explicit confirmation and existing hardware opt-in")
 for value in ('nan','inf','19','101'):
  result=subprocess.run([executable,'limit',value],capture_output=True,text=True)
  assert result.returncode!=0

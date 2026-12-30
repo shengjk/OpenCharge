@@ -829,3 +829,4 @@
 "按 %@ 判断 · 距离目标还需下降 %lld 个百分点" = "Using %@ · Drop needed to reach target: %lld percentage points";
 "等待 %@ 读数" = "Waiting for a reading from %@";
 "停止手动放电后进入暂停模式。" = "Stopping manual discharge switches to Pause.";
+"OpenCharge 放电至指定电量" = "OpenCharge Discharge to a Target";

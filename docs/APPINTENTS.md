@@ -1,6 +1,10 @@
 # App Intents and Shortcuts
 
-The package declares twelve native actions and five App Shortcuts. Actions include battery/temperature/limit/state getters and explicit policy/LED configuration. Setters report saved configuration; hardware application still depends on app policy and explicit control opt-in.
+The package declares seventeen native actions and ten App Shortcuts. Actions include battery/temperature/limit/state getters and explicit policy/LED configuration. Setters report saved configuration; hardware application still depends on app policy and explicit control opt-in.
+
+## Discharge to a Target
+
+Add **OpenCharge Discharge to a Target** in Shortcuts and supply an integer, for example 70. The CLI equivalent is `chargectl discharge-to 70 --confirm`. This applies the shared daily limit, cancels a departure plan and selects manual discharge in one save. Keep the app running for continuous control. Hardware control must already be enabled. The new action checks the app settings lock, calibration status, automatic discharge, reserve, adapter and selected battery source before committing. A saved request does not confirm physical discharge. Existing Start Discharging still uses the configured limit.
 
 ```sh
 OPENCHARGE_REQUIRE_APPINTENTS=1 bash Scripts/build-app.sh
