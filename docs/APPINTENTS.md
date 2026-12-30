@@ -2,6 +2,18 @@
 
 The package declares seventeen native actions and ten App Shortcuts. Actions include battery/temperature/limit/state getters and explicit policy/LED configuration. Setters report saved configuration; hardware application still depends on app policy and explicit control opt-in.
 
+## Check which build macOS selects
+
+From the source checkout, run this read-only check against the app you intend to use. Substitute the actual installed path if you copied it to Applications.
+
+```sh
+swift Scripts/verify-appintents.swift dist/OpenCharge.app --registered
+```
+
+The command compares the resolved path with the macOS default for this bundle identifier and prints its version and build. If another copy is selected, open your intended build, then check again. The command also validates the packaged declarations and the two translated target labels. It does not register an app or run a shortcut.
+
+To check live indexing, open the action picker in Shortcuts and search for **OpenCharge Discharge to a Target** or **OpenCharge 放电至指定电量**. Confirm that the target is a required integer with no prefilled number. You can inspect the action without running it. The ten preset shortcuts are a subset of the seventeen available actions.
+
 ## Discharge to a Target
 
 Add **OpenCharge Discharge to a Target** in Shortcuts and supply an integer, for example 70. The CLI equivalent is `chargectl discharge-to 70 --confirm`. This applies the shared daily limit, cancels a departure plan and selects manual discharge in one save. Keep the app running for continuous control. Hardware control must already be enabled. The new action checks the app settings lock, calibration status, automatic discharge, reserve, adapter and selected battery source before committing. A saved request does not confirm physical discharge. Existing Start Discharging still uses the configured limit.
