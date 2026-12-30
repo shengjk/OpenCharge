@@ -292,7 +292,14 @@ enum PopoverConsumer: Hashable { case preview, statusItem }
  }
  func toggleTopUp() { changeMode(automationPhase == .topUp ? .paused : .topUp) }
  func toggleDischarge(refresh: (() -> Void)? = nil) { changeMode(automationPhase == .discharging ? .paused : .discharge, refresh:refresh) }
+ var showsManualDischargeControls: Bool {
+  config.policy.mode == .discharge || !config.policy.automaticDischarge
+ }
  func toggleDischargeFromPopover(refresh: (() -> Void)? = nil) {
+  if config.policy.mode == .discharge {
+   stopTargetDischargeFromGUI(refresh: refresh)
+   return
+  }
   guard !config.policy.automaticDischarge else { return }
   toggleDischarge(refresh:refresh)
  }

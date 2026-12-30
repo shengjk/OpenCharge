@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.110
+
+- Type a whole percentage directly in the manual discharge card or adjust it with the stepper. Preview the selected battery source and remaining percentage points before starting. The app still checks the live reading when starting.
+- Keep Stop Discharging available during a manual session even when automatic discharge is enabled mid-session.
+
 ## 0.3.109
 
 - Restore standalone service registration preflight compilation on the macOS 11 deployment target. Verify the discharge handoff marker independently of the hardware module and reject unknown control pairs. Test the parser against the controller's simulated profiles.

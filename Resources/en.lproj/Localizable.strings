@@ -655,7 +655,6 @@
 "退出应用 %@" = "Quit app %@";
 
 "放电至指定电量" = "Discharge to a Target";
-"目标电量：%lld%%" = "Target level: %lld%%";
 "与日常充电上限共用目标；调整这里的数值不会立即放电，点击开始后才应用。" = "Shares the daily charge limit. Editing this value does not start discharging; it applies when you press Start.";
 "手动放电目标：%lld%%" = "Manual discharge target: %lld%%";
 "放电至 %lld%%" = "Discharge to %lld%%";
@@ -825,3 +824,8 @@
 "无法连接后台服务，请检查安装状态。" = "Cannot reach the helper. Check its installation.";
 "当前服务未提供可识别的充电控制接口。" = "The helper reported no recognized charge control interface.";
 "检查放电保护" = "Check Discharge Protection";
+"目标电量" = "Target battery level";
+"开始放电" = "Start Discharging";
+"按 %@ 判断 · 距离目标还需下降 %lld 个百分点" = "Using %@ · Drop needed to reach target: %lld percentage points";
+"等待 %@ 读数" = "Waiting for a reading from %@";
+"停止手动放电后进入暂停模式。" = "Stopping manual discharge switches to Pause.";

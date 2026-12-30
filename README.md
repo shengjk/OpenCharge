@@ -6,6 +6,7 @@ A local-first macOS battery manager with a native dashboard, menu-bar controls, 
 
 ## Features
 
+- Under Discharge to a Target, type a whole percentage or use the stepper. The preview follows the selected macOS or hardware reading. Only starting the session applies the shared daily limit. Stop Discharging enters Pause.
 - Long-press a menu bar widget and add **Adapter and Power Use** to see the supply name, manufacturer, rating, sampled input, voltage, current limit and percentage of rated power.
 - Charge limits, Sailing hysteresis, timed thermal protection, Top Up, discharge and resumable calibration policies.
 - Separate idle and system/lid sleep protection, automatic discharge/calibration protection, recovery journals and optional foreground lid locking.

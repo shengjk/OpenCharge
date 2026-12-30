@@ -6,6 +6,19 @@ import ChargeHardware
 
 @MainActor func targetDischargeChecks() throws {
  precondition(ProcessInfo.processInfo.environment["OPENCHARGE_DATA_DIR"] != nil)
+ let draft = DischargeTargetDraft(text: "79")
+ precondition(draft.target == 79 && draft.minimum(reserve: 30.1) == 31)
+ precondition(draft.minimum(reserve: 15) == 20)
+ for invalid in ["", "19", "101", "80.5", "1e2", "-70", "nan", "80%", "32 1", "00079"] {
+  precondition(DischargeTargetDraft(text: invalid).target == nil)
+ }
+ precondition(DischargeTargetDraft(text: " 20 ").target == 20)
+ precondition(DischargeTargetDraft(text: "100").target == 100)
+ precondition(draft.remaining(system: 80.8, hardware: 75, useHardware: false) == 1)
+ precondition(draft.remaining(system: 80.8, hardware: 75, useHardware: true) == 0)
+ precondition(draft.remaining(system: 80.8, hardware: nil, useHardware: true) == nil)
+ precondition(draft.remaining(system: .nan, hardware: 88, useHardware: false) == nil)
+ precondition(draft.remaining(system: 79.999999, hardware: nil, useHardware: false) == 1)
  let original = try Configuration.load(), provider = PolicyStateRuntime.provider
  let suite = "org.opencharge.target-discharge."+UUID().uuidString
  let defaults = UserDefaults(suiteName:suite)!
@@ -70,7 +83,11 @@ import ChargeHardware
  let beforeStopFailure = try bytes()
  precondition(!model.stopTargetDischargeFromGUI(persist:{_ in throw HelperError.unavailable},refresh:{preconditionFailure("failed stop save refreshed")}))
  let afterStopFailure = try bytes();precondition(beforeStopFailure == afterStopFailure)
+ model.config.policy.automaticDischarge = true
+ precondition(model.showsManualDischargeControls, "a running manual session always needs its stop control")
  precondition(model.stopTargetDischargeFromGUI(refresh:{refreshes += 1}))
+ precondition(!model.showsManualDischargeControls)
+ model.config.policy.automaticDischarge = false
  precondition(model.config.policy.mode == .paused && model.config.policy.limit == 35 && refreshes == 3)
  model.evaluatePolicy(ChargeSample(percent:70,temperature:30,connected:true));precondition(model.decision.action == .inhibitCharge)
  // Mounting the card only stages its draft and must leave disk and policy unchanged.

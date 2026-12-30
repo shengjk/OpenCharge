@@ -60,7 +60,10 @@ import ChargeHardware
   guarded.changeMode(.paused)
   guarded.toggleDischargeFromPopover()
   precondition(guarded.config.policy.mode == .discharge && guarded.automationPhase == .discharging)
+  guarded.config.policy.automaticDischarge = true
+  precondition(guarded.showsManualDischargeControls)
   guarded.toggleDischargeFromPopover()
+  precondition(!guarded.showsManualDischargeControls && guarded.config.policy.automaticDischarge)
   precondition(guarded.config.policy.mode == .paused && guarded.config.policy.limit == 80)
  }
  sample = BatteryReading(percent: 90, temperature: 30, connected: true, charging: false)
