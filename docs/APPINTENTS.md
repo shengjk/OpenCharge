@@ -2,6 +2,10 @@
 
 The package declares seventeen native actions and ten App Shortcuts. Actions include battery/temperature/limit/state getters and explicit policy/LED configuration. Setters report saved configuration; hardware application still depends on app policy and explicit control opt-in.
 
+## Find actions in Settings
+
+On macOS 13 or later, expand **Settings → Shortcuts → Browse 17 actions**. Search by localized name or category. The list reads the app's action titles directly. **Copy Name** places a title on the clipboard. **Open Shortcuts** opens the system app. To use an action, paste the name in the action picker. Browsing or copying a title does not run the action. The catalog shows the actions supplied by this build even while the system is still indexing it.
+
 ## Check which build macOS selects
 
 From the source checkout, run this read-only check against the app you intend to use. Substitute the actual installed path if you copied it to Applications.

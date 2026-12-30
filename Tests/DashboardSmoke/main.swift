@@ -31,6 +31,7 @@ import ChargeHardware
   try chargeLimitCommitChecks()
   try targetDischargeChecks()
   try targetDischargeCommandChecks()
+  if #available(macOS 13.0, *) { shortcutCatalogChecks() }
   try await automationModeChecks()
   energyQuitChecks()
   try lowChargeLimitNoticeChecks()

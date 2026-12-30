@@ -80,6 +80,7 @@ struct SettingsView: View {
    Text(String.localizedStringWithFormat(NSLocalizedString("所有记录保存在本机，不上传遥测。当前系统：%@", comment: ""), ProcessInfo.processInfo.operatingSystemVersionString)).font(.caption).presentationSecondary()
   }
   UpdateView(updates: m.updates)
+  if #available(macOS 13.0, *) { ShortcutCatalog() }
   Card(NSLocalizedString("本地诊断", comment: "")) {
    Button(NSLocalizedString("导出诊断文件…", comment: "")) { m.exportDiagnostics() }
    Text(NSLocalizedString("包含应用与系统版本、机型、当前电池读数、策略摘要和服务状态。不包含序列号、用户名、路径、定时任务日期或历史明细；文件保存在你选择的位置，不自动上传。", comment: "")).font(.caption).presentationSecondary()

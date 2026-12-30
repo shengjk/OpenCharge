@@ -67,6 +67,16 @@ guard let parameter = targetParameters.first, parameter["isOptional"] as? Bool =
 for language in ["en", "zh-Hans"] {
  let table = app.appendingPathComponent("Contents/Resources/\(language).lproj/Localizable.strings")
  let strings = try PropertyListSerialization.propertyList(from: Data(contentsOf: table), format: nil) as? [String: String]
+ var localizedActions = Set<String>()
+ for identifier in expected {
+  guard let action = actions[identifier] as? [String: Any],
+        let key = (action["title"] as? [String: Any])?["key"] as? String,
+        let name = strings?[key], !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        localizedActions.insert(name).inserted else {
+   fputs("Missing or duplicate Shortcuts action title: \(identifier) in \(language)\n", stderr)
+   exit(1)
+  }
+ }
  guard let actionName = strings?[title], !actionName.isEmpty,
        let parameterName = strings?[label], !parameterName.isEmpty else {
   fputs("Missing discharge action title or target label for \(language)\n", stderr)

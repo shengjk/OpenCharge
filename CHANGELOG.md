@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.112
+
+- Browse the localized action catalog in Settings on macOS 13 and later. Filter by category or action name, copy a title and open Shortcuts. Read-only queries are grouped separately from actions that change settings.
+
 ## 0.3.111
 
 - Add a parameterized Discharge to a Target action and `chargectl discharge-to 70 --confirm`. The dashboard, Shortcuts and CLI share target validation. Automation rechecks opt-in and policy after reading telemetry before saving the new daily limit and manual mode together.

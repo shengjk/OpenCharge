@@ -830,3 +830,17 @@
 "等待 %@ 读数" = "Waiting for a reading from %@";
 "停止手动放电后进入暂停模式。" = "Stopping manual discharge switches to Pause.";
 "OpenCharge 放电至指定电量" = "OpenCharge Discharge to a Target";
+"只读查询" = "Read-only queries";
+"充放电操作" = "Charging and discharging";
+"灯光与电源模式" = "LED and power modes";
+"快捷指令" = "Shortcuts";
+"在「快捷指令」中新建快捷指令，搜索 OpenCharge 或粘贴动作名称。" = "Create a shortcut in Shortcuts, then search for OpenCharge or paste an action name.";
+"打开快捷指令" = "Open Shortcuts";
+"无法打开快捷指令，请从「应用程序」打开。" = "Unable to open Shortcuts. Open it from Applications.";
+"搜索动作名称或分类" = "Search by action or category";
+"没有找到匹配的动作" = "No matching actions";
+"复制名称" = "Copy Name";
+"已复制：%@" = "Copied: %@";
+"复制失败，请重试" = "Copy failed. Try again.";
+"复制动作名称：%@" = "Copy action name: %@";
+"查看 %lld 个动作" = "Browse %lld actions";
